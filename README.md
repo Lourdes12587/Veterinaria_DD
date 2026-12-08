@@ -128,6 +128,8 @@ Los eventos que pone el negocio a mano (vacaciones, descansos) bloquean esas hor
 
 Webhook (POST) → nodo IF que compruebe la cabecera `x-webhook-secret` → Telegram. El cuerpo lleva `evento` (`reserva`, `cambio`, `cancelacion`) y la cita con los datos de contacto del cliente, nunca el token. Envía el mensaje a Telegram como texto normal, no como HTML: el nombre y la nota los escribe el cliente.
 
+Para instalarla en el VPS con Docker y Caddy: [DESPLIEGUE.md](DESPLIEGUE.md).
+
 ## En producción (detrás de Nginx)
 
 - `app.set('trust proxy', 1)` ya está: el límite por IP usa la IP real del cliente.

@@ -1,9 +1,12 @@
 node_modules
 env/*
 !env/.env.example
+!env/.env.production.example
+!env/db.env.example
 .taste-skill
 
 # Claves de Google (deben estar fuera del proyecto; esto es una red de seguridad)
 *-sa.json
 *service-account*.json
 credenciales/
+secrets/

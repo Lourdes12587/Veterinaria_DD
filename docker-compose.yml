@@ -1,0 +1,64 @@
+# Instalación y actualización: DESPLIEGUE.md
+name: agenda
+
+services:
+  app:
+    build: .
+    init: true # para que se pare al momento (reenvía las señales a Node)
+    restart: unless-stopped
+    env_file: env/.env
+    ports:
+      - "127.0.0.1:4000:4000" # solo local: Caddy la publica con HTTPS
+    volumes:
+      - type: bind
+        source: /opt/agenda-secrets/google-sa.json
+        target: /run/secrets/google-sa.json
+        read_only: true
+        bind:
+          create_host_path: false # si falta la clave, error en vez de crear una carpeta vacía
+    networks: [salida, interna]
+    depends_on:
+      db:
+        condition: service_healthy
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/privacidad').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging: &logs
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    # Archivo aparte: así la app no recibe la contraseña de root.
+    env_file: env/db.env
+    environment:
+      MARIADB_DATABASE: agenda
+      MARIADB_ROOT_HOST: localhost # root solo desde dentro del contenedor
+      # Sin MARIADB_USER: la imagen le daría TODOS los permisos. El usuario
+      # "agenda" lo crea db/02-usuario.sh con los justos.
+    volumes:
+      - datos:/var/lib/mysql
+      # Solo se ejecutan la primera vez, con el volumen vacío.
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/02-usuario.sh:/docker-entrypoint-initdb.d/02-usuario.sh:ro
+    networks: [interna]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    logging: *logs
+
+networks:
+  salida: # la app sale a internet (Google, Resend, n8n)
+  interna:
+    internal: true # la base no tiene salida ni puertos publicados
+
+volumes:
+  datos:
