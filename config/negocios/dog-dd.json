@@ -2,6 +2,7 @@
   "slug": "dog-dd",
   "nombre": "Huella Norte",
   "subtitulo": "Clínica veterinaria y peluquería canina",
+  "colores": { "principal": "#2F6F5E", "acento": "#F2A65A", "fondo": "#1E2A26", "texto": "#F7F5F0" },
   "zonaHoraria": "Europe/Madrid",
   "telefono": "+34 697 955 919",
   "emailNegocio": "demo@creaciones-digitales.com",

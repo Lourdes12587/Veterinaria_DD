@@ -102,6 +102,7 @@ No hay que tocar código. Al arrancar se valida el JSON:
 | `diasVisibles` | Días que se ofrecen, contando hoy |
 | `cancelacionMinimaHoras` | Por debajo, el enlace dice "llama al …" en vez de cambiar/cancelar |
 | `servicios[].margenMin` | Tiempo libre tras cada cita (limpieza, notas); no lo ve el cliente |
+| `colores` | `principal`, `acento`, `fondo` y `texto` (`#RRGGBB`) de la web y los emails. Los que falten usan el valor por defecto |
 | `enlaceResenasGoogle` | Enlace del botón "Dejar una reseña" del email que se envía 2-3 h después de cada cita. Vacío: no se envía |
 | `etiquetaDemo` | Banda "Demo de Clarea…", pie en los emails y limpieza diaria |
 

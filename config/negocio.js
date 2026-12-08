@@ -4,6 +4,7 @@
 const fs = require("fs");
 const path = require("path");
 const { IANAZone } = require("luxon");
+const { validarColores, variablesCss } = require("../services/colores");
 
 const DIAS = ["lun", "mar", "mie", "jue", "vie", "sab", "dom"];
 const TRAMO = /^([01]\d|2[0-3]):([0-5]\d)-([01]\d|2[0-3]):([0-5]\d)$/;
@@ -30,6 +31,7 @@ function validar(cfg) {
   if (!esTexto(cfg.zonaHoraria) || !IANAZone.isValidZone(cfg.zonaHoraria)) {
     err(`"zonaHoraria" no es una zona válida: ${JSON.stringify(cfg.zonaHoraria)} (ej. "Europe/Madrid").`);
   }
+  errores.push(...validarColores(cfg.colores));
   // Opcional: vacío = no se piden reseñas.
   if (cfg.enlaceResenasGoogle !== undefined && cfg.enlaceResenasGoogle !== "") {
     const u = cfg.enlaceResenasGoogle;
@@ -128,6 +130,7 @@ function versionPublica(cfg) {
     slug: cfg.slug,
     nombre: cfg.nombre,
     subtitulo: cfg.subtitulo || "",
+    variablesCss: variablesCss(cfg.colores),
     zonaHoraria: cfg.zonaHoraria,
     telefono: cfg.telefono,
     etiquetaDemo: cfg.etiquetaDemo,

@@ -1,5 +1,6 @@
 // Textos de los emails (HTML + texto plano). Todo dato del cliente se escapa.
 const fmt = require("./formato");
+const { paleta } = require("./colores");
 const { filasMascota } = require("./mascota");
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -21,22 +22,23 @@ function datosCita(negocio, cita) {
 }
 
 function maquetar(negocio, { titulo, parrafos, filas, boton, notas = [] }) {
+  const c = paleta(negocio.colores);
   const pieDemo = negocio.etiquetaDemo ? "Demo de Clarea · holaclarea.com. Las citas no son reales." : "";
   const html = `<!doctype html>
-<html lang="es"><body style="margin:0;padding:0;background:#f2f1ee;font-family:Arial,Helvetica,sans-serif;color:#121110;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f1ee;padding:24px 12px;"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;">
-<tr><td style="background:#121110;color:#f5c230;padding:20px 24px;font-size:20px;font-weight:bold;">${esc(negocio.nombre)}</td></tr>
+<html lang="es"><body style="margin:0;padding:0;background:${c.superficie};font-family:Arial,Helvetica,sans-serif;color:${c.texto};">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${c.superficie};padding:24px 12px;"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:${c.fondo};">
+<tr><td style="background:${c.principal};color:${c.sobrePrincipal};padding:20px 24px;font-size:20px;font-weight:bold;">${esc(negocio.nombre)}</td></tr>
 <tr><td style="padding:24px;">
 <h1 style="margin:0 0 16px;font-size:24px;line-height:1.2;">${esc(titulo)}</h1>
 ${parrafos.map((p) => `<p style="margin:0 0 12px;font-size:16px;line-height:1.5;">${esc(p)}</p>`).join("\n")}
 ${filas.length ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:16px 0;font-size:16px;line-height:1.5;">
-${filas.map(([k, v]) => `<tr><td style="padding:2px 16px 2px 0;color:#6b665e;">${esc(k)}</td><td style="padding:2px 0;font-weight:bold;">${esc(v)}</td></tr>`).join("\n")}
+${filas.map(([k, v]) => `<tr><td style="padding:2px 16px 2px 0;color:${c.suave};">${esc(k)}</td><td style="padding:2px 0;font-weight:bold;">${esc(v)}</td></tr>`).join("\n")}
 </table>` : ""}
-${boton ? `<p style="margin:24px 0;"><a href="${esc(boton.url)}" style="display:inline-block;background:#f5c230;color:#121110;padding:14px 22px;font-weight:bold;text-decoration:none;">${esc(boton.texto)}</a></p>` : ""}
-${notas.map((p) => `<p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:#6b665e;">${esc(p)}</p>`).join("\n")}
+${boton ? `<p style="margin:24px 0;"><a href="${esc(boton.url)}" style="display:inline-block;background:${c.acento};color:${c.sobreAcento};padding:14px 22px;font-weight:bold;text-decoration:none;">${esc(boton.texto)}</a></p>` : ""}
+${notas.map((p) => `<p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:${c.suave};">${esc(p)}</p>`).join("\n")}
 </td></tr>
-${pieDemo ? `<tr><td style="padding:12px 24px;font-size:12px;color:#6b665e;border-top:1px solid #e5e2dc;">${esc(pieDemo)}</td></tr>` : ""}
+${pieDemo ? `<tr><td style="padding:12px 24px;font-size:12px;color:${c.suave};border-top:1px solid ${c.superficieActiva};">${esc(pieDemo)}</td></tr>` : ""}
 </table></td></tr></table></body></html>`;
 
   const text = [

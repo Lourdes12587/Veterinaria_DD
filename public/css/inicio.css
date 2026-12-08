@@ -1,15 +1,8 @@
 /* Agenda — inicio
-   Dirección: "pinned poster" (tasteskill v2, seed 1497853468). Colores de la marca: negro y amarillo. */
+   Dirección: "pinned poster" (tasteskill v2, seed 1497853468). 
+   Los colores no están aquí: salen de "colores" en config/negocios/<slug>.json (services/colores.js). */
 
 :root {
-  --bg: #121110;
-  --surface: #1f1d1a;
-  --ink: #f2f1ee;
-  --muted: #b5b0a7;
-  --accent: #f5c230;
-  --accent-ink: #121110;
-  --overlay: rgb(18 17 16 / 0.38);
-
   --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
   --font-text: "Barlow", system-ui, sans-serif;
 
@@ -36,44 +29,44 @@
 /* ---------- reset ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-text); font-size: var(--step-body); line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font-family: var(--font-text); font-size: var(--step-body); line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: clip; }
 h1, h2, h3, p, figure, ol, ul, fieldset { margin: 0; }
 ol, ul { padding: 0; list-style: none; }
 fieldset { border: 0; padding: 0; min-width: 0; }
-img { display: block; max-width: 100%; height: auto; background: var(--surface); }
+img { display: block; max-width: 100%; height: auto; background: var(--superficie); }
 button, input { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
 a { color: inherit; }
 :target { scroll-margin-top: 2rem; }
-::selection { background: var(--accent); color: var(--accent-ink); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+::selection { background: var(--acento); color: var(--sobre-acento); }
+:focus-visible { outline: 2px solid var(--foco, var(--principal-texto)); outline-offset: 3px; }
+.hero__card, .contact { --foco: var(--sobre-principal); }
 
 h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em; line-height: 0.9; text-wrap: balance; }
 .head { font-size: var(--step-head); }
 .small { font-size: var(--step-small); line-height: 1.4; }
-.muted { color: var(--muted); }
+.muted { color: var(--suave); }
 p { max-width: 62ch; text-wrap: pretty; }
 /* Banda superior de la demo (etiquetaDemo: true). */
-.banda-demo { max-width: none; padding: 0.5rem var(--margin); background: var(--accent); color: var(--accent-ink); font-size: var(--step-small); font-weight: 500; text-align: center; }
+.banda-demo { max-width: none; padding: 0.5rem var(--margin); background: var(--principal); color: var(--sobre-principal); font-size: var(--step-small); font-weight: 500; text-align: center; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- controles ---------- */
 .button {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 3.25rem; padding: 0 1.5rem;
-  background: var(--accent); color: var(--accent-ink);
+  background: var(--acento); color: var(--sobre-acento);
   border-radius: var(--radius);
   font-weight: 500; text-decoration: none; white-space: nowrap;
   transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover) ease, color var(--t-hover) ease;
 }
 .button:active { transform: scale(0.97); }
-.button--dark { background: var(--accent-ink); color: var(--accent); }
 .link { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.2em; text-decoration-thickness: 0.07em; transition: text-decoration-color var(--t-hover) ease; }
 .link-plain { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 0.07em; }
 @media (hover: hover) and (pointer: fine) {
   .link:hover { text-decoration-color: currentColor; }
-  .button:hover { background: var(--ink); color: var(--bg); }
-  .button--dark:hover { background: var(--bg); color: var(--ink); }
+  .button:hover { background: var(--texto); color: var(--fondo); }
+  .button--dark:hover { background: var(--fondo); color: var(--texto); }
 }
 
 /* ---------- hero ---------- */
@@ -87,7 +80,7 @@ p { max-width: 62ch; text-wrap: pretty; }
   width: min(54vw, 52rem); min-height: 62svh;
   padding: 2rem;
   display: flex; flex-direction: column; justify-content: space-between; gap: 2rem;
-  background: var(--accent); color: var(--accent-ink);
+  background: var(--principal); color: var(--sobre-principal);
   transform-origin: 0% 100%;
 }
 .hero__title { display: flex; justify-content: space-between; gap: 1rem; font-size: clamp(3rem, 1rem + 7vw, 8rem); text-transform: uppercase; }
@@ -116,7 +109,7 @@ p { max-width: 62ch; text-wrap: pretty; }
   padding: var(--section) var(--margin);
   align-items: start;
 }
-.services__frame { grid-column: 1 / span 5; position: sticky; top: 12vh; aspect-ratio: 4 / 5; background: var(--surface); }
+.services__frame { grid-column: 1 / span 5; position: sticky; top: 12vh; aspect-ratio: 4 / 5; background: var(--superficie); }
 .services__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--t-ui) ease; }
 .services__frame img.is-on { opacity: 1; }
 .services__list { grid-column: 7 / span 6; padding-top: 6vh; }
@@ -125,39 +118,39 @@ p { max-width: 62ch; text-wrap: pretty; }
 .row__head {
   width: 100%; min-height: 3.75rem;
   display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
-  color: var(--muted);
+  color: var(--suave);
   transition: color var(--t-hover) ease;
 }
 .row__name { font-family: var(--font-display); font-weight: 700; font-size: var(--step-lead); line-height: 1.1; padding-block: 0.5rem; }
 .row__detail { font-size: var(--step-small); }
-.row.is-active .row__head { color: var(--ink); }
-.row.is-active .row__detail { color: var(--accent); }
+.row.is-active .row__head { color: var(--texto); }
+.row.is-active .row__detail { color: var(--principal-texto); }
 .row__panel > div { overflow: hidden; }
-.row__panel p { max-width: 34ch; padding-bottom: 1.5rem; color: var(--ink); }
+.row__panel p { max-width: 34ch; padding-bottom: 1.5rem; color: var(--texto); }
 .row__inline { display: none; position: relative; }
 .js .row__panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--t-ui) var(--ease-out); }
 .js .row.is-active .row__panel { grid-template-rows: 1fr; }
 @media (hover: hover) and (pointer: fine) {
-  .row__head:hover { color: var(--ink); }
+  .row__head:hover { color: var(--texto); }
 }
 
 /* ---------- cómo reservar: un verbo por pantalla ---------- */
 .step { position: relative; height: 100svh; overflow: clip; }
-.step:nth-child(2) { background: var(--surface); }
+.step:nth-child(2) { background: var(--superficie); }
 .step__pin { position: relative; display: flow-root; height: 100%; padding-bottom: 11rem; }
 .step__verb {
   position: sticky; top: calc(50svh - 0.5em);
   margin-top: calc(50svh - 0.5em);
   text-align: center; text-transform: uppercase;
   font-size: var(--step-display); line-height: 1;
-  color: var(--ink);
+  color: var(--texto);
 }
 .step__text {
   position: absolute; left: var(--margin); bottom: var(--margin);
   max-width: 22ch;
   font-family: var(--font-display); font-weight: 700;
   font-size: var(--step-lead); line-height: 1.05;
-  color: var(--ink);
+  color: var(--texto);
 }
 .step:nth-child(2) .step__text { left: auto; right: var(--margin); }
 
@@ -170,34 +163,35 @@ p { max-width: 62ch; text-wrap: pretty; }
 .compose__controls { grid-column: 1 / span 6; display: grid; gap: 1.5rem; }
 .compose__intro { max-width: 40ch; }
 .compose__form { display: grid; gap: 2rem; margin-top: 1rem; }
-.compose__form legend { margin-bottom: 0.75rem; font-size: var(--step-small); color: var(--muted); }
+.compose__form legend { margin-bottom: 0.75rem; font-size: var(--step-small); color: var(--suave); }
 .choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .choice { position: relative; }
 .choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .choice span {
   display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1rem;
-  background: var(--surface); color: var(--ink);
+  background: var(--superficie); color: var(--texto);
   transition: background-color var(--t-hover) ease, color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
 }
-.choice input:checked + span { background: var(--ink); color: var(--bg); }
-.choice input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+.choice input:checked + span { background: var(--principal); color: var(--sobre-principal); }
+.choice input:focus-visible + span { outline: 2px solid var(--principal-texto); outline-offset: 3px; }
 .choice:active span { transform: scale(0.97); }
 @media (hover: hover) and (pointer: fine) {
-  .choice:hover input:not(:checked) + span { background: #2c2925; }
+  .choice:hover input:not(:checked) + span { background: var(--superficie-activa); }
 }
 .fields { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0.5rem; }
-.field-label { display: grid; gap: 0.5rem; font-size: var(--step-small); color: var(--muted); }
-.field { width: 100%; min-height: 3rem; padding: 0.7rem 0.9rem; background: var(--surface); color: var(--ink); border: 0; border-radius: var(--radius); font-size: max(1rem, var(--step-body)); color-scheme: dark; }
+.field-label { display: grid; gap: 0.5rem; font-size: var(--step-small); color: var(--suave); }
+.field { width: 100%; min-height: 3rem; padding: 0.7rem 0.9rem; background: var(--superficie); color: var(--texto); border: 0; border-radius: var(--radius); font-size: max(1rem, var(--step-body)); color-scheme: var(--esquema); }
 
 .compose__preview { grid-column: 8 / span 5; position: sticky; top: 20vh; display: grid; gap: 2rem; justify-items: start; padding-top: 1rem; }
 .compose__message { font-family: var(--font-display); font-weight: 700; font-size: var(--step-lead); line-height: 1.1; max-width: 30ch; }
 /* Estados de la agenda que el formulario anterior no tenía. Mismos colores y medidas. */
 .choice input:disabled { cursor: not-allowed; }
 .choice input:disabled + span { opacity: 0.35; }
-.compose__aviso { max-width: 40ch; padding: 0.75rem 1rem; background: var(--accent); color: var(--accent-ink); font-weight: 500; }
-.compose__check { display: flex; align-items: flex-start; gap: 0.75rem; font-size: var(--step-small); color: var(--muted); }
-.compose__check input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0.1rem 0 0; accent-color: var(--accent); }
-.compose__check a, .field-label a { color: var(--ink); }
+.compose__aviso { max-width: 40ch; padding: 0.75rem 1rem; background: var(--acento); color: var(--sobre-acento); font-weight: 500; }
+.compose__check { display: flex; align-items: flex-start; gap: 0.75rem; font-size: var(--step-small); color: var(--suave); }
+.compose__check input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0.1rem 0 0; accent-color: var(--principal); }
+.compose__check a, .field-label a { color: var(--texto); }
+.field::placeholder { color: var(--suave); opacity: 1; }
 textarea.field { resize: vertical; font-family: inherit; line-height: 1.4; }
 .compose [aria-busy="true"] { opacity: 0.55; transition: opacity var(--t-ui) ease; }
 .compose .button:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -209,13 +203,13 @@ textarea.field { resize: vertical; font-family: inherit; line-height: 1.4; }
   display: grid; grid-template-rows: auto 1fr auto; gap: 2rem;
   padding: var(--margin);
   padding-top: clamp(2rem, 5vw, 4rem);
-  background: var(--accent); color: var(--accent-ink);
+  background: var(--principal); color: var(--sobre-principal);
 }
 .contact__lead { font-size: var(--step-lead); line-height: 1.2; max-width: 26ch; font-weight: 500; }
 .contact__mail { align-self: end; max-width: none; padding-bottom: 6vh; font-family: var(--font-display); font-weight: 700; font-size: var(--step-display); line-height: 0.85; letter-spacing: -0.03em; }
 .contact__mail a { text-decoration: none; transition: color var(--t-hover) ease; }
 @media (hover: hover) and (pointer: fine) {
-  .contact__mail a:hover { color: #ffffff; }
+  .contact__mail a:hover { color: var(--superficie-activa); }
 }
 .contact__foot { display: flex; justify-content: space-between; align-items: end; gap: 1rem; font-size: var(--step-small); }
 .contact__links { display: flex; gap: 1.5rem; }
@@ -258,7 +252,7 @@ textarea.field { resize: vertical; font-family: inherit; line-height: 1.4; }
   .step__verb { font-size: 22vw; }
   .step__text, .step:nth-child(2) .step__text {
     left: var(--margin); right: var(--margin); max-width: none;
-    padding: 0.75rem 1rem; background: var(--bg);
+    padding: 0.75rem 1rem; background: var(--fondo);
     font-family: var(--font-text); font-weight: 400; font-size: 1rem; line-height: 1.5;
   }
 
