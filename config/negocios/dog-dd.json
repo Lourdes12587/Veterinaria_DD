@@ -5,7 +5,7 @@
   "zonaHoraria": "Europe/Madrid",
   "telefono": "+34 697 955 919",
   "emailNegocio": "demo@creaciones-digitales.com",
-  "enlaceResenasGoogle": "",
+  "enlaceResenasGoogle": "https://www.google.com",
   "etiquetaDemo": true,
   "pasoMinutos": 15,
   "antelacionMinimaHoras": 2,
@@ -22,7 +22,7 @@
       "id": "laura",
       "nombre": "Laura",
       "rol": "Veterinaria",
-      "calendarId": "",
+      "calendarId": "14de3ec93c813165e66a32096b231731bb86a37c0b02adac981161dc4bb9ce96@group.calendar.google.com",
       "servicios": ["consulta", "vacuna"],
       "horario": { "lun": ["09:30-14:00", "16:00-20:00"], "mar": ["09:30-14:00"], "jue": ["09:30-14:00", "16:00-20:00"] }
     },

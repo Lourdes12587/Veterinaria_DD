@@ -25,7 +25,13 @@ try {
 }
 app.locals.negocio = negocio.publico;
 
-app.listen(4000, () => {
+app.listen(4000, (error) => {
+    // Express 5 llama aquí también si falla (por ejemplo, puerto ocupado): sin esto,
+    // diría que está en marcha mientras otro proceso viejo atiende las reservas.
+    if (error) {
+        console.error(error.code === "EADDRINUSE" ? "No se puede arrancar: ya hay otra app en el puerto 4000. Ciérrala primero." : `No se puede arrancar: ${error.message}`);
+        process.exit(1);
+    }
     console.log("Servidor corriendo en http://localhost:4000");
     console.log(`Negocio: ${negocio.publico.nombre} (${negocio.publico.slug})`);
     console.log(`Emails: ${modoConsola() ? "en la consola (no hay RESEND_API_KEY)" : "con Resend"} · Avisos n8n: ${(process.env.N8N_WEBHOOK_URL || "").trim() ? "activados" : "desactivados"}`);
