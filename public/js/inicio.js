@@ -128,7 +128,7 @@ const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const fechaLarga = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: datos.zona });
   const horaCorta = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: datos.zona });
-  const euros = (n) => `${n.toLocaleString("es-ES")} €`;
+  const euros = (n) => n === 0 ? "Gratis" : `${n.toLocaleString("es-ES")} €`;
 
   function pintarResumen() {
     const e = estado();

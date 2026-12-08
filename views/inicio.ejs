@@ -8,9 +8,9 @@
       nombre: "Veterinaria",
       detalle: "Consultas y vacunas",
       texto: "Consultas, vacunas y revisiones para seguir de cerca la salud de tu perro.",
-      foto: "Black-dog-and-black-background-look_5120x2880.jpg",
-      pos: "75% 40%",
-      alt: "Perro negro de perfil sobre fondo negro",
+      foto: "veterinaria.jpg",
+      pos: "0% 100%",
+      alt: "Cachorro gris de ojos claros mirando a cámara",
     },
     {
       id: "peluqueria",
@@ -19,6 +19,32 @@
       texto: "Baño, corte e higiene según su raza, su tamaño y su tipo de pelo.",
       foto: "peluqueria.jpg",
       alt: "Perro envuelto en una toalla azul después del baño",
+    },
+    {
+      id: "hotel",
+      nombre: "Hotel",
+      detalle: "Estancias",
+      texto: "Un lugar seguro y cómodo para tu perro cuando estás fuera. Reserva una primera visita para conocernos.",
+      foto: "hospedaje.jpg",
+      pos: "60% 50%",
+      alt: "Perro dormido sobre una manta",
+    },
+    {
+      id: "guarderia",
+      nombre: "Guardería",
+      detalle: "Cuidado de día",
+      texto: "Cuidado y juego durante el día, para que no se quede solo en casa. Reserva una primera visita.",
+      foto: "guarderia.jpg",
+      pos: "85% 50%",
+      alt: "Perro tumbado mirando hacia arriba sobre fondo amarillo",
+    },
+    {
+      id: "colegio",
+      nombre: "Colegio canino",
+      detalle: "Educación",
+      texto: "Educación y socialización para perros jóvenes y adultos.",
+      foto: "adistramiento.jpg",
+      alt: "Bulldog francés negro con la cabeza ladeada",
     },
   ];
 %>
@@ -153,11 +179,11 @@
         </ol>
       </section>
 
-      <!-- Reserva: agenda con cita previa (peluquería y veterinaria) -->
+      <!-- Reserva: agenda con cita previa -->
       <%- include("partials/selector-cita", {
         seccionId: "reservar",
         titulo: "Pide cita",
-        intro: "Peluquería y veterinaria con cita previa. Elige el servicio, el día y la hora: la cita queda confirmada al momento.",
+        intro: "Veterinaria, peluquería, hotel, guardería y colegio con cita previa. Elige el servicio, el día y la hora: la cita queda confirmada al momento.",
         accionGet: "/#reservar",
         ocultosGet: {},
         accionPost: "/reservar#reservar",

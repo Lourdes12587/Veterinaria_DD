@@ -10,8 +10,8 @@ const etiquetaDia = (fecha, zona) => capitalizar(DateTime.fromISO(fecha, { zone:
 const fechaLarga = (d, zona) => enZona(d, zona).toFormat("cccc d 'de' LLLL");
 // "11:45"
 const hora = (d, zona) => enZona(d, zona).toFormat("HH:mm");
-// "40 €"
-const precio = (n) => `${Number(n).toLocaleString("es-ES")} €`;
+// "40 €", o "Gratis" si es 0
+const precio = (n) => Number(n) === 0 ? "Gratis" : `${Number(n).toLocaleString("es-ES")} €`;
 
 // "lourdes ortiz" o "LOURDES ORTIZ" → "Lourdes Ortiz", solo para mostrar.
 // Si ya mezcla mayúsculas y minúsculas ("Ana McCoy"), solo asegura las iniciales.
