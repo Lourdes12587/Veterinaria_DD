@@ -1,5 +1,6 @@
 // Textos de los emails (HTML + texto plano). Todo dato del cliente se escapa.
 const fmt = require("./formato");
+const { filasMascota } = require("./mascota");
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const baseUrl = () => (process.env.URL_PUBLICA || `http://localhost:${process.env.PORT || 4000}`).trim().replace(/\/$/, "");
@@ -67,7 +68,7 @@ function confirmacion(negocio, cita, token) {
     ...maquetar(negocio, {
       titulo: "Tu cita está confirmada",
       parrafos: [`Hola, ${d.nombre}. Te esperamos.`],
-      filas: filasCita(d),
+      filas: [...filasCita(d), ...filasMascota(cita)],
       boton: { texto: "Ver, cambiar o cancelar la cita", url: `${baseUrl()}/cita/${token}` },
       notas: [
         `Puedes cambiarla o cancelarla desde el enlace hasta ${negocio.cancelacionMinimaHoras} horas antes. Después, llámanos al ${negocio.telefono}.`,
@@ -85,7 +86,7 @@ function cambio(negocio, cita, token, anterior) {
     ...maquetar(negocio, {
       titulo: "Hemos cambiado tu cita",
       parrafos: [`Hola, ${d.nombre}. Tu cita del ${a.fecha} a las ${a.hora} queda anulada. Esta es la nueva:`],
-      filas: filasCita(d),
+      filas: [...filasCita(d), ...filasMascota(cita)],
       boton: { texto: "Ver, cambiar o cancelar la cita", url: `${baseUrl()}/cita/${token}` },
       notas: [
         "El enlace del email anterior ya no sirve: usa el de este email.",
@@ -124,4 +125,22 @@ function recordatorio(negocio, cita) {
   };
 }
 
-module.exports = { confirmacion, cambio, cancelacion, recordatorio, esc };
+// Igual para todos los clientes: sin preguntar antes si quedaron contentos.
+function resena(negocio, cita) {
+  const d = datosCita(negocio, cita);
+  return {
+    subject: `Gracias por venir a ${negocio.nombre}`,
+    ...maquetar(negocio, {
+      titulo: "Gracias por tu visita",
+      parrafos: [
+        `Hola, ${d.nombre}. Gracias por confiar en nosotros${cita.mascota_nombre ? ` para cuidar de ${cita.mascota_nombre}` : ""}.`,
+        "¿Nos cuentas qué tal fue? Tu opinión en Google ayuda a otras personas y a nosotros a mejorar. Es solo un minuto.",
+      ],
+      filas: [],
+      boton: { texto: "Dejar una reseña", url: negocio.enlaceResenasGoogle },
+      notas: ["Si no quieres recibir este tipo de emails, responde a este mensaje con la palabra BAJA."],
+    }),
+  };
+}
+
+module.exports = { confirmacion, cambio, cancelacion, recordatorio, resena, esc };

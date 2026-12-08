@@ -30,6 +30,11 @@ function validar(cfg) {
   if (!esTexto(cfg.zonaHoraria) || !IANAZone.isValidZone(cfg.zonaHoraria)) {
     err(`"zonaHoraria" no es una zona válida: ${JSON.stringify(cfg.zonaHoraria)} (ej. "Europe/Madrid").`);
   }
+  // Opcional: vacío = no se piden reseñas.
+  if (cfg.enlaceResenasGoogle !== undefined && cfg.enlaceResenasGoogle !== "") {
+    const u = cfg.enlaceResenasGoogle;
+    if (typeof u !== "string" || !u.startsWith("https://") || !URL.canParse(u)) err('"enlaceResenasGoogle" debe estar vacío o ser una URL que empiece por https://.');
+  }
   if (typeof cfg.etiquetaDemo !== "boolean") err('"etiquetaDemo" debe ser true o false.');
   if (!esEntero(cfg.pasoMinutos, 5) || 60 % cfg.pasoMinutos !== 0) err('"pasoMinutos" debe ser un entero que divida 60 (5, 10, 15, 20, 30 o 60).');
   for (const campo of ["antelacionMinimaHoras", "cancelacionMinimaHoras"]) {

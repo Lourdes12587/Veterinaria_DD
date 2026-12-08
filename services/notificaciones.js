@@ -10,6 +10,7 @@ const plantillas = require("./plantillas-email");
 const { icsDeCita } = require("./ics");
 const { registrarEvento } = require("./eventos");
 const fmt = require("./formato");
+const { ESPECIES } = require("./mascota");
 const calendario = require("./calendario");
 
 async function cargarCita(id) {
@@ -50,6 +51,13 @@ function datosAviso(negocio, cita) {
       fin: new Date(cita.fin).toISOString(),
       cuando: `${fmt.fechaLarga(cita.inicio, negocio.zonaHoraria)} a las ${fmt.hora(cita.inicio, negocio.zonaHoraria)}`,
       cliente: { nombre: cita.cliente_nombre, telefono: cita.cliente_telefono, email: cita.cliente_email },
+      mascota: {
+        nombre: cita.mascota_nombre || "",
+        especie: ESPECIES[cita.mascota_especie] || "",
+        raza: cita.mascota_raza || "",
+        edad: cita.mascota_edad || "",
+      },
+      motivo: cita.motivo || "",
       nota: cita.nota || "",
     },
   };

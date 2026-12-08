@@ -7,6 +7,7 @@
 // Sin GOOGLE_SA_KEY_FILE, o con calendarId vacío, la agenda funciona sin calendario:
 // sin bloqueos y sin crear eventos.
 const fs = require("fs");
+const { filasMascota } = require("./mascota");
 
 const ESCALA = ["https://www.googleapis.com/auth/calendar"];
 const CACHE_MS = 60 * 1000;
@@ -134,6 +135,7 @@ function cuerpoEvento(negocio, cita) {
     `Cliente: ${cita.cliente_nombre}`,
     `Teléfono: ${cita.cliente_telefono}`,
     `Email: ${cita.cliente_email}`,
+    ...filasMascota(cita).map(([k, v]) => `${k}: ${v}`),
     cita.nota ? `Nota: ${cita.nota}` : null,
     "",
     `Reservada en la web (cita #${cita.id}). Para cambiarla, hazlo desde la agenda, no moviendo este evento.`,

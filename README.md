@@ -101,6 +101,7 @@ No hay que tocar código. Al arrancar se valida el JSON:
 | `diasVisibles` | Días que se ofrecen, contando hoy |
 | `cancelacionMinimaHoras` | Por debajo, el enlace dice "llama al …" en vez de cambiar/cancelar |
 | `servicios[].margenMin` | Tiempo libre tras cada cita (limpieza, notas); no lo ve el cliente |
+| `enlaceResenasGoogle` | Enlace del botón "Dejar una reseña" del email que se envía 2-3 h después de cada cita. Vacío: no se envía |
 | `etiquetaDemo` | Banda "Demo de Creaciones Digitales…", pie en los emails y limpieza diaria |
 
 ## Cómo funciona
@@ -110,6 +111,7 @@ No hay que tocar código. Al arrancar se valida el JSON:
 - **Después de soltar el candado** (`services/notificaciones.js`): evento en Google, email y aviso a n8n. Si alguno falla, la cita sigue siendo válida y el error queda en la tabla `eventos`.
 - **Enlaces de cambiar/cancelar**: el token se genera con `crypto.randomBytes(32)` y en la base solo se guarda `sha256(token + TOKEN_PEPPER)`. `GET /cita/:token` solo muestra; cancelar y cambiar son `POST`, para que un antivirus de correo que abra el enlace no cancele nada. Por eso el recordatorio no puede llevar el enlace: no se puede reconstruir a partir del hash.
 - **Recordatorios** (`services/recordatorios.js`): `node-cron` cada 15 minutos, con candado para no enviar dos veces.
+- **Reseñas** (`services/resenas.js`): cada 15 minutos, un email a las citas confirmadas que terminaron hace 2-3 h, a todos los clientes por igual (Google prohíbe filtrar). Las respuestas "BAJA" llegan a `emailNegocio` y la app no las procesa.
 - **Limpieza** (`services/limpieza.js`): con `etiquetaDemo`, cada día a las 03:30 borra las citas creadas hace más de 30 días que ya han pasado.
 - **Sin JavaScript** la agenda funciona con formularios normales (GET para elegir, POST para reservar).
 

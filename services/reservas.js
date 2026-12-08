@@ -55,7 +55,8 @@ async function conCandado(conexion, nombre, fn) {
 /**
  * Reserva un hueco. Lanza ErrorReserva si no se puede.
  * @param {object} p.negocio  Configuración completa.
- * @param {object} p.datos    { servicio, profesional, inicio (ISO UTC), nombre, telefono, email, nota }
+ * @param {object} p.datos    { servicio, profesional, inicio (ISO UTC), nombre, telefono, email, nota,
+ *                              mascota_nombre, mascota_especie, mascota_raza, mascota_edad, motivo }
  * @param {object} [p.ignorarEvento]  { profesional, inicio, fin } del evento propio en Google al cambiar una cita.
  * @param {number} [p.reemplazaCitaId]  Al cambiar una cita: no cuenta como ocupada y se cancela
  *                                     en la misma transacción que crea la nueva (si la nueva no entra,
@@ -119,6 +120,11 @@ async function reservar({ negocio, datos, ahora = new Date(), reemplazaCitaId = 
           clienteTelefono: datos.telefono,
           clienteEmail: datos.email,
           nota: datos.nota || null,
+          mascotaNombre: datos.mascota_nombre || null,
+          mascotaEspecie: datos.mascota_especie || null,
+          mascotaRaza: datos.mascota_raza || null,
+          mascotaEdad: datos.mascota_edad || null,
+          motivo: datos.motivo || null,
         };
         // Al cambiar, crear la nueva y cancelar la antigua es todo o nada.
         if (reemplazaCitaId) await conexion.beginTransaction();
@@ -126,10 +132,12 @@ async function reservar({ negocio, datos, ahora = new Date(), reemplazaCitaId = 
           const [r] = await conexion.query(
             `INSERT INTO citas (negocio, profesional, servicio, inicio, fin, fin_bloqueo,
                                 cliente_nombre, cliente_telefono, cliente_email, nota,
+                                mascota_nombre, mascota_especie, mascota_raza, mascota_edad, motivo,
                                 estado, token_hash, privacidad_aceptada_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'confirmada', ?, ?)`,
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'confirmada', ?, ?)`,
             [nueva.negocio, nueva.profesional, nueva.servicio, nueva.inicio, nueva.fin, nueva.finBloqueo,
-              nueva.clienteNombre, nueva.clienteTelefono, nueva.clienteEmail, nueva.nota, tokenHash, privacidadAceptadaAt || ahora],
+              nueva.clienteNombre, nueva.clienteTelefono, nueva.clienteEmail, nueva.nota,
+              nueva.mascotaNombre, nueva.mascotaEspecie, nueva.mascotaRaza, nueva.mascotaEdad, nueva.motivo, tokenHash, privacidadAceptadaAt || ahora],
           );
           if (reemplazaCitaId) {
             // "AND estado = 'confirmada'": si dos clics llegan a la vez, solo uno cambia la cita.

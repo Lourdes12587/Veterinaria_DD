@@ -40,7 +40,10 @@ const INTENTOS = 10;
     nombre: `Prueba concurrencia ${i}`,
     telefono: "600000000",
     email: `prueba${i}@example.com`,
-    nota: "",
+    mascota_nombre: "Prueba",
+    mascota_especie: "perro",
+    mascota_raza: "Mestizo",
+    mascota_edad: "3 años",
   });
   const resultados = await Promise.allSettled(Array.from({ length: INTENTOS }, (_, i) => reservar({ negocio, datos: datos(i + 1) })));
 

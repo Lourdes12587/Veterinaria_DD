@@ -67,7 +67,7 @@ describe("con un cliente falso de Google", () => {
     cal.usarClienteDePrueba(falso());
   });
 
-  const cita = { id: 7, profesional: "laura", servicio: "consulta", inicio: d("2027-03-01T10:00:00Z"), fin: d("2027-03-01T10:30:00Z"), cliente_nombre: "Ana", cliente_telefono: "600", cliente_email: "ana@example.com", nota: "Mora", google_event_id: null };
+  const cita = { id: 7, profesional: "laura", servicio: "consulta", inicio: d("2027-03-01T10:00:00Z"), fin: d("2027-03-01T10:30:00Z"), cliente_nombre: "Ana", cliente_telefono: "600", cliente_email: "ana@example.com", nota: null, mascota_nombre: "Mora", mascota_especie: "perro", mascota_raza: "Caniche", mascota_edad: "3 años", motivo: "Revisión", google_event_id: null };
 
   test("obtenerBloqueos consulta solo profesionales con calendario y usa caché salvo dentro del candado", async () => {
     busy["laura@group.calendar.google.com"] = [{ start: "2027-03-01T12:00:00Z", end: "2027-03-01T13:00:00Z" }];
@@ -87,6 +87,7 @@ describe("con un cliente falso de Google", () => {
     assert.equal(calendarId, "laura@group.calendar.google.com");
     assert.match(cuerpo.description, /Ana/);
     assert.match(cuerpo.description, /ana@example\.com/);
+    assert.match(cuerpo.description, /Mascota: Mora\nEspecie: Perro\nRaza: Caniche\nEdad: 3 años\nMotivo: Revisión/);
     assert.equal(cuerpo.attendees, undefined);
     assert.equal(cuerpo.start.dateTime, "2027-03-01T10:00:00.000Z");
   });

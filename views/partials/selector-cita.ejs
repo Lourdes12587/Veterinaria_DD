@@ -96,10 +96,37 @@
               </div>
             </fieldset>
 
+            <fieldset>
+              <legend>Tu mascota</legend>
+              <div class="fields">
+                <label class="field-label">
+                  Nombre de la mascota
+                  <input class="field" type="text" name="mascota_nombre" required maxlength="80" autocomplete="off" value="<%= v.mascota_nombre || '' %>" />
+                </label>
+                <label class="field-label">
+                  Especie
+                  <select class="field" name="mascota_especie" required>
+                    <option value="">Elige</option>
+                    <% [["perro", "Perro"], ["gato", "Gato"], ["otro", "Otro"]].forEach(([id, texto]) => { %>
+                      <option value="<%= id %>" <%= v.mascota_especie === id ? 'selected' : '' %>><%= texto %></option>
+                    <% }) %>
+                  </select>
+                </label>
+                <label class="field-label">
+                  Raza
+                  <input class="field" type="text" name="mascota_raza" required maxlength="80" autocomplete="off" value="<%= v.mascota_raza || '' %>" />
+                </label>
+                <label class="field-label">
+                  Edad
+                  <input class="field" type="text" name="mascota_edad" required maxlength="30" autocomplete="off" placeholder="3 años" value="<%= v.mascota_edad || '' %>" />
+                </label>
+              </div>
+            </fieldset>
+
             <label class="field-label">
-              Nota (opcional): nombre y raza de tu mascota
-              <textarea class="field" name="nota" rows="2" maxlength="500" placeholder="Mora, caniche"><%= v.nota || '' %></textarea>
-              <span class="small">No escribas aquí información médica.</span>
+              Motivo de la consulta (opcional)
+              <textarea class="field" name="motivo" rows="2" maxlength="500"><%= v.motivo || '' %></textarea>
+              <span class="small">Cuéntanos brevemente el motivo. No incluyas datos de salud de personas.</span>
             </label>
 
             <label class="compose__check">

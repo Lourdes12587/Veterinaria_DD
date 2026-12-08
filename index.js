@@ -4,6 +4,7 @@ require("dotenv").config({ path: "./env/.env" });
 const { cargarNegocio } = require("./config/negocio");
 const { comprobarConexion } = require("./config/db");
 const { iniciarRecordatorios } = require("./services/recordatorios");
+const { iniciarResenas } = require("./services/resenas");
 const { modoConsola } = require("./services/email");
 const { estadoConfiguracion } = require("./services/calendario");
 const { iniciarLimpieza } = require("./services/limpieza");
@@ -30,9 +31,11 @@ app.listen(4000, () => {
     console.log(`Emails: ${modoConsola() ? "en la consola (no hay RESEND_API_KEY)" : "con Resend"} · Avisos n8n: ${(process.env.N8N_WEBHOOK_URL || "").trim() ? "activados" : "desactivados"}`);
     const google = estadoConfiguracion(negocio.completo);
     console.log(`Google Calendar: ${google.texto}`);
+    console.log(`Emails de reseña: ${negocio.completo.enlaceResenasGoogle ? "activados" : "desactivados (enlaceResenasGoogle vacío)"}`);
     google.avisos.forEach((a) => console.warn(`Aviso: ${a}`));
     comprobarConexion();
     iniciarRecordatorios(negocio.completo);
+    iniciarResenas(negocio.completo);
     iniciarLimpieza(negocio.completo);
 });
 
