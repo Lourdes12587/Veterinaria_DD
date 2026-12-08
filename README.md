@@ -1,8 +1,8 @@
-# Agenda con cita previa · demo Dog DD
+# Agenda con cita previa · demo Huella Norte
 
 Web de un negocio con varios profesionales y una agenda real: el cliente elige servicio, profesional (o "Cualquiera"), día y hora entre los huecos libres, y recibe la confirmación por email con enlaces para cambiar o cancelar. El negocio ve cada cita en el Google Calendar de cada profesional y recibe un aviso (webhook a n8n → Telegram).
 
-Es una demo de Creaciones Digitales: la marca "Dog DD" es ficticia y todo lo que cambia de un negocio a otro está en un JSON.
+Es una demo de Clarea: la marca "Huella Norte" es ficticia y todo lo que cambia de un negocio a otro está en un JSON.
 
 - Express 5 + EJS, MySQL/MariaDB (`mysql2/promise`), `luxon` para las horas.
 - Las horas se guardan en **UTC** y se muestran en la zona del negocio (`Europe/Madrid`).
@@ -56,7 +56,8 @@ Al arrancar, la consola dice qué está activado (emails, avisos, Google Calenda
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` | Conexión a MySQL (usuario `agenda`) | — |
 | `TOKEN_PEPPER` | Secreto para los enlaces de cambiar/cancelar | **No se puede reservar** |
 | `RESEND_API_KEY` | Envío de emails con Resend | Los emails se imprimen en la consola |
-| `EMAIL_FROM` | Remitente verificado en Resend (`Dog DD <citas@tudominio.com>`) | Obligatorio si hay `RESEND_API_KEY` |
+| `EMAIL_FROM` | Remitente verificado en Resend (`Huella Norte <citas@tudominio.com>`) | Obligatorio si hay `RESEND_API_KEY` |
+| `EMAIL_NEGOCIO` | Recibe las respuestas de los clientes | Se usa `emailNegocio` del JSON |
 | `N8N_WEBHOOK_URL` | Webhook de n8n para avisar al negocio | No se envía ningún aviso |
 | `N8N_WEBHOOK_SECRET` | Se envía en la cabecera `x-webhook-secret` | Se envía sin cabecera |
 | `GOOGLE_SA_KEY_FILE` | Ruta al JSON de la cuenta de servicio de Google, **fuera del proyecto** | Sin calendario |
@@ -102,7 +103,7 @@ No hay que tocar código. Al arrancar se valida el JSON:
 | `cancelacionMinimaHoras` | Por debajo, el enlace dice "llama al …" en vez de cambiar/cancelar |
 | `servicios[].margenMin` | Tiempo libre tras cada cita (limpieza, notas); no lo ve el cliente |
 | `enlaceResenasGoogle` | Enlace del botón "Dejar una reseña" del email que se envía 2-3 h después de cada cita. Vacío: no se envía |
-| `etiquetaDemo` | Banda "Demo de Creaciones Digitales…", pie en los emails y limpieza diaria |
+| `etiquetaDemo` | Banda "Demo de Clarea…", pie en los emails y limpieza diaria |
 
 ## Cómo funciona
 

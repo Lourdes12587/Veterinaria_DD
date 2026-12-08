@@ -10,7 +10,7 @@ function datosCita(negocio, cita) {
   const s = negocio.servicios.find((x) => x.id === cita.servicio);
   const p = negocio.profesionales.find((x) => x.id === cita.profesional);
   return {
-    nombre: cita.cliente_nombre,
+    nombre: fmt.nombrePropio(cita.cliente_nombre),
     servicio: s ? s.nombre : cita.servicio,
     profesional: p ? p.nombre : cita.profesional,
     fecha: fmt.fechaLarga(cita.inicio, negocio.zonaHoraria),
@@ -21,7 +21,7 @@ function datosCita(negocio, cita) {
 }
 
 function maquetar(negocio, { titulo, parrafos, filas, boton, notas = [] }) {
-  const pieDemo = negocio.etiquetaDemo ? "Demo de Creaciones Digitales. Las citas no son reales." : "";
+  const pieDemo = negocio.etiquetaDemo ? "Demo de Clarea · holaclarea.com. Las citas no son reales." : "";
   const html = `<!doctype html>
 <html lang="es"><body style="margin:0;padding:0;background:#f2f1ee;font-family:Arial,Helvetica,sans-serif;color:#121110;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f1ee;padding:24px 12px;"><tr><td align="center">

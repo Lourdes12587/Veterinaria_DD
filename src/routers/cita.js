@@ -57,7 +57,7 @@ module.exports = function crearRouterCita(negocio) {
       profesional: (profesionalDe(cita.profesional) || { nombre: cita.profesional }).nombre,
       fecha: fmt.fechaLarga(cita.inicio, zona),
       hora: fmt.hora(cita.inicio, zona),
-      cliente: cita.cliente_nombre,
+      cliente: fmt.nombrePropio(cita.cliente_nombre),
     };
   }
 
@@ -201,7 +201,7 @@ module.exports = function crearRouterCita(negocio) {
     const cita = await confirmadaOFuera(req, res);
     if (!cita) return;
     const ics = icsDeCita(negocio, cita);
-    res.set({ "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": `attachment; filename="cita-${negocio.slug}.ics"` });
+    res.set({ "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": 'attachment; filename="cita.ics"' });
     res.send(ics);
   });
 

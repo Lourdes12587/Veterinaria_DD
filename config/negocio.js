@@ -155,6 +155,9 @@ function cargarNegocio(slug) {
   } catch (e) {
     throw new Error(`${path.basename(archivo)} no es JSON válido: ${e.message}`);
   }
+  // EMAIL_NEGOCIO (env/.env) manda sobre el JSON: así el email no se publica en el repositorio.
+  const emailEnv = (process.env.EMAIL_NEGOCIO || "").trim();
+  if (emailEnv && cfg && typeof cfg === "object") cfg.emailNegocio = emailEnv;
   const errores = validar(cfg);
   if (cfg && cfg.slug !== undefined && cfg.slug !== slug) {
     errores.push(`"slug" es "${cfg.slug}" pero el archivo se llama ${slug}.json; deben coincidir.`);

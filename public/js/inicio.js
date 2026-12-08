@@ -1,4 +1,4 @@
-// Dog DD — inicio
+// Agenda — inicio
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Aparición única cuando un bloque entra en pantalla. Nunca deja contenido oculto.

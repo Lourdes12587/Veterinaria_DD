@@ -29,7 +29,7 @@ async function intentar(citaId, tipoError, contexto, fn) {
 }
 
 const adjuntoIcs = (negocio, cita) => ({
-  filename: `cita-${negocio.slug}.ics`,
+  filename: "cita.ics",
   content: icsDeCita(negocio, cita),
   contentType: "text/calendar; charset=utf-8; method=PUBLISH",
 });

@@ -13,4 +13,16 @@ const hora = (d, zona) => enZona(d, zona).toFormat("HH:mm");
 // "40 €"
 const precio = (n) => `${Number(n).toLocaleString("es-ES")} €`;
 
-module.exports = { etiquetaDia, fechaLarga, hora, precio, capitalizar };
+// "lourdes ortiz" o "LOURDES ORTIZ" → "Lourdes Ortiz", solo para mostrar.
+// Si ya mezcla mayúsculas y minúsculas ("Ana McCoy"), solo asegura las iniciales.
+const PARTICULAS = new Set(["de", "del", "la", "las", "los", "y", "e", "i"]);
+function nombrePropio(t) {
+  const nombre = String(t ?? "").trim().replace(/\s+/g, " ");
+  const base = nombre === nombre.toLocaleUpperCase("es") ? nombre.toLocaleLowerCase("es") : nombre;
+  return base
+    .split(" ")
+    .map((p, i) => (i > 0 && PARTICULAS.has(p) ? p : p.replace(/(^|[-'’])(\p{L})/gu, (_, sep, letra) => sep + letra.toLocaleUpperCase("es"))))
+    .join(" ");
+}
+
+module.exports = { etiquetaDia, fechaLarga, hora, precio, capitalizar, nombrePropio };

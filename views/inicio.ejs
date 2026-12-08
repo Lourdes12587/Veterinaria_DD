@@ -1,53 +1,24 @@
 <%
   const img = (name) => "/resources/img/" + encodeURIComponent(name);
-  const whatsapp = "https://wa.me/";
+  const whatsapp = "https://wa.me/" + negocio.telefono.replace(/\D/g, "");
 
   const servicios = [
     {
-      id: "hotel",
-      nombre: "Hotel",
-      frase: "hotel",
-      detalle: "Noches y fines de semana",
-      texto: "Estancias cuando necesitas viajar. Duermen dentro de la casa, en camas y mantas, nunca en una jaula.",
-      foto: "adistramiento.jpg",
-      alt: "Bulldog francés negro mirando hacia arriba",
-    },
-    {
-      id: "guarderia",
-      nombre: "Guardería",
-      frase: "guardería",
-      detalle: "Por día",
-      texto: "Jornadas de juego en el patio, piscina en verano, siesta a la sombra y alguien mirando todo el tiempo.",
-      foto: "guarderia.jpg",
-      alt: "Perro tricolor recostado sobre un fondo amarillo",
+      id: "veterinaria",
+      nombre: "Veterinaria",
+      detalle: "Consultas y vacunas",
+      texto: "Consultas, vacunas y revisiones para seguir de cerca la salud de tu perro.",
+      foto: "Black-dog-and-black-background-look_5120x2880.jpg",
+      pos: "75% 40%",
+      alt: "Perro negro de perfil sobre fondo negro",
     },
     {
       id: "peluqueria",
-      nombre: "Peluquería y spa",
-      frase: "una cita de peluquería y spa",
-      detalle: "Baño, corte e higiene",
-      texto: "Baño, corte, higiene y tratamientos pensados para cada raza, tamaño y tipo de pelo.",
+      nombre: "Peluquería canina",
+      detalle: "Baño y corte",
+      texto: "Baño, corte e higiene según su raza, su tamaño y su tipo de pelo.",
       foto: "peluqueria.jpg",
       alt: "Perro envuelto en una toalla azul después del baño",
-    },
-    {
-      id: "veterinaria",
-      nombre: "Veterinaria",
-      frase: "una cita de veterinaria",
-      detalle: "Consultas y controles",
-      texto: "Consultas, orientación preventiva y seguimiento del bienestar diario de tu perro.",
-      foto: "veterinaria-sin-texto.jpg",
-      pos: "100% 50%",
-      alt: "Cachorro de weimaraner mirando a la cámara",
-    },
-    {
-      id: "colegio",
-      nombre: "Colegio",
-      frase: "una plaza en el colegio",
-      detalle: "Cachorros y adultos",
-      texto: "Socialización, aprendizaje y acompañamiento para perros jóvenes y adultos.",
-      foto: "colegiales.jpg",
-      alt: "Bulldog francés sentado sobre un fondo rosa",
     },
   ];
 %>
@@ -58,9 +29,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Dog DD: hotel, guardería, peluquería, veterinaria y colegio canino sin jaulas en Barcelona."
+      content="<%= negocio.nombre %>: <%= negocio.subtitulo %> en Barcelona. Pide cita online."
     />
-    <title>Dog DD | Hotel y spa canino en Barcelona</title>
+    <title><%= negocio.nombre %> | <%= negocio.subtitulo %></title>
     <script>document.documentElement.classList.add("js");</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -73,8 +44,8 @@
   <body>
     <%- include("partials/banda-demo") %>
     <main id="inicio">
-      <!-- Hero: tarjeta amarilla sobre un huésped dormido -->
-      <section class="hero" aria-label="Dog DD">
+      <!-- Hero: tarjeta amarilla sobre la foto -->
+      <section class="hero" aria-label="<%= negocio.nombre %>">
         <div class="hero__stage">
           <div class="hero__photo">
             <img
@@ -87,25 +58,22 @@
 
           <div class="hero__card" data-hero-card>
             <h1 class="hero__title" data-rise style="--i: 0">
-              <span>Dog</span>
-              <span>DD</span>
+              <% negocio.nombre.split(" ").forEach((palabra) => { %><span><%= palabra %></span> <% }) %>
             </h1>
 
             <div class="hero__body">
               <p class="hero__facts" data-rise style="--i: 1">
-                Hotel, guardería y spa canino<br />
-                Sin jaulas, en una casa con patio
+                <%= negocio.subtitulo %><br />
+                Con cita previa
               </p>
               <p class="hero__line" data-rise style="--i: 2">
-                Todo lo que tu perro sueña, mientras tú no estás.
+                Cuidamos de tu perro, de la consulta al baño.
               </p>
             </div>
 
             <div class="hero__foot" data-rise style="--i: 3">
               <p class="small">Barcelona</p>
-              <a class="button button--dark" href="<%= whatsapp %>" target="_blank" rel="noopener">
-                Reservar por WhatsApp
-              </a>
+              <a class="button button--dark" href="#reservar">Pedir cita</a>
               <nav class="hero__nav" aria-label="Secciones">
                 <a class="link" href="#servicios">Servicios</a>
                 <a class="link" href="#reservar">Reservar</a>
@@ -116,15 +84,15 @@
         </div>
       </section>
 
-      <!-- Intro: sin jaulas -->
-      <section class="intro" aria-label="Sin jaulas">
+      <!-- Intro -->
+      <section class="intro" aria-label="Presentación">
         <div class="intro__pin">
           <p class="intro__statement" data-reveal>
-            Aquí no hay jaulas. Duermen en camas, mantas y almohadones, como en casa.
+            La consulta y la peluquería de tu perro, en el mismo sitio.
           </p>
           <p class="intro__note muted" data-reveal style="--d: 1">
-            Cada huésped tiene su sitio dentro de la casa y su rutina de siempre: horarios de comida,
-            paseos y siesta.
+            Elige el servicio, el profesional y la hora. Si te surge algo, cambia o cancela la cita desde
+            tu email.
           </p>
         </div>
       </section>
@@ -170,16 +138,16 @@
         <h2 class="sr-only" id="pasos-titulo">Cómo reservar</h2>
         <ol class="steps__list">
           <li class="step">
-            <div class="step__pin"><h3 class="step__verb">Escribe</h3></div>
-            <p class="step__text">Cuéntanos por WhatsApp qué servicio buscas, las fechas y cómo es tu perro.</p>
+            <div class="step__pin"><h3 class="step__verb">Reserva</h3></div>
+            <p class="step__text">Elige el servicio, el día y la hora. La cita queda confirmada al momento.</p>
           </li>
           <li class="step">
             <div class="step__pin"><h3 class="step__verb">Tráelo</h3></div>
-            <p class="step__text">Lo recibimos en casa, con su manta o su juguete si los tiene.</p>
+            <p class="step__text">Ven a la hora de tu cita y cuéntanos qué necesita.</p>
           </li>
           <li class="step">
-            <div class="step__pin"><h3 class="step__verb">Búscalo</h3></div>
-            <p class="step__text">Vuelve a casa limpio, cansado de jugar y bien dormido.</p>
+            <div class="step__pin"><h3 class="step__verb">Recógelo</h3></div>
+            <p class="step__text">Vuelve a casa atendido, limpio y contento.</p>
           </li>
         </ol>
       </section>
@@ -197,25 +165,28 @@
         token: null,
       }) %>
 
-      <!-- Contacto: WhatsApp como tipografía -->
+      <!-- Contacto: "Pedir cita" como tipografía -->
       <section class="contact" id="contacto" aria-label="Contacto">
         <p class="contact__lead" data-reveal>
-          Escríbenos para reservar, preguntar un precio o venir a conocer la casa.
+          Reserva online en un minuto, a cualquier hora.
         </p>
         <p class="contact__mail" data-reveal style="--d: 1">
-          <a href="<%= whatsapp %>" target="_blank" rel="noopener">WhatsApp</a>
+          <a href="#reservar">Pedir cita</a>
+        </p>
+        <p class="contact__foot">
+          <a class="link-plain" href="<%= whatsapp %>" target="_blank" rel="noopener">¿Dudas? Escríbenos por WhatsApp</a>
         </p>
       </section>
     </main>
 
     <footer class="footer">
-      <p class="muted">Hotel y spa canino en Barcelona</p>
+      <p class="muted"><%= negocio.subtitulo %></p>
       <nav class="footer__links" aria-label="Pie de página">
         <a class="link" href="#servicios">Servicios</a>
         <a class="link" href="#reservar">Reservar</a>
         <a class="link" href="#contacto">Contacto</a>
       </nav>
-      <p class="muted footer__year">© <%= new Date().getFullYear() %> Dog DD</p>
+      <p class="muted footer__year">© <%= new Date().getFullYear() %> <%= negocio.nombre %></p>
     </footer>
 
     <script src="/resources/js/inicio.js" defer></script>
