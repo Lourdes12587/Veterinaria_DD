@@ -25,7 +25,8 @@ try {
 }
 app.locals.negocio = negocio.publico;
 
-app.listen(4000, (error) => {
+// En Vercel no se abre puerto ni hay tareas programadas: Vercel usa la app exportada al final.
+if (!process.env.VERCEL) app.listen(4000, (error) => {
     // Express 5 llama aquí también si falla (por ejemplo, puerto ocupado): sin esto,
     // diría que está en marcha mientras otro proceso viejo atiende las reservas.
     if (error) {
@@ -112,8 +113,4 @@ app.use("/", require("./src/routers/peluqueria"));
 app.use("/", require("./src/routers/servicios"));
 app.use("/api", require("./src/routers/agenda")(negocio.completo));
 
-
-
-
-
-
+module.exports = app;
