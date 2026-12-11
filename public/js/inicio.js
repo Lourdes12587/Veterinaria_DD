@@ -90,6 +90,7 @@ const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const datos = JSON.parse(datosEl.textContent);
   const seleccion = root.querySelector("[data-seleccion]");
   const reserva = root.querySelector("[data-reserva]");
+  const cajaServicios = root.querySelector("[data-servicios]");
   const cajaPros = root.querySelector("[data-profesionales]");
   const cajaDias = root.querySelector("[data-dias]");
   const cajaHoras = root.querySelector("[data-horas]");
@@ -150,12 +151,21 @@ const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     reserva.querySelector('input[name="profesional"]').value = e.profesional;
   }
 
+  // Al elegir categoría solo quedan sus servicios, y se marca el primero.
+  function pintarServicios() {
+    const categoria = valor(seleccion, "categoria");
+    const lista = datos.servicios.filter((s) => s.categoria === categoria);
+    cajaServicios.replaceChildren(...lista.map((s, i) => opcion("servicio", s.id, `${s.nombre} · ${s.minutos} min · ${euros(s.precio)}`, { checked: i === 0 })));
+  }
+
+  // Con un solo profesional no hay "Cualquiera": aparece directamente quién atiende.
   function pintarProfesionales() {
     const e = estado();
     const pros = datos.profesionales.filter((p) => p.servicios.includes(e.servicio));
-    const actual = pros.some((p) => p.id === e.profesional) ? e.profesional : "cualquiera";
+    const unico = pros.length === 1;
+    const actual = pros.some((p) => p.id === e.profesional) ? e.profesional : unico ? pros[0].id : "cualquiera";
     cajaPros.replaceChildren(
-      opcion("profesional", "cualquiera", "Cualquiera", { checked: actual === "cualquiera" }),
+      ...(unico ? [] : [opcion("profesional", "cualquiera", "Cualquiera", { checked: actual === "cualquiera" })]),
       ...pros.map((p) => opcion("profesional", p.id, p.nombre, { checked: actual === p.id })),
     );
   }
@@ -198,7 +208,8 @@ const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   seleccion.addEventListener("change", (ev) => {
     const name = ev.target.name;
-    if (name === "servicio") pintarProfesionales();
+    if (name === "categoria") pintarServicios();
+    if (name === "categoria" || name === "servicio") pintarProfesionales();
     sincronizarOcultos();
     pintarResumen();
     conAviso(name === "fecha" ? cargarHoras : cargarDias);
@@ -237,4 +248,22 @@ const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   sincronizarOcultos();
   pintarResumen();
+})();
+
+// Mapa de Google: solo se carga si la persona lo pide, porque Google puede
+// instalar cookies. Sin JavaScript queda el enlace para abrirlo en Google Maps.
+(() => {
+  document.querySelectorAll("[data-mapa]").forEach((caja) => {
+    const boton = caja.querySelector("[data-mapa-cargar]");
+    if (!boton) return;
+    boton.hidden = false;
+    boton.addEventListener("click", () => {
+      const iframe = document.createElement("iframe");
+      iframe.src = caja.dataset.mapa;
+      iframe.title = caja.dataset.mapaTitulo || "Mapa";
+      iframe.loading = "lazy";
+      iframe.referrerPolicy = "no-referrer-when-downgrade";
+      caja.replaceChildren(iframe);
+    });
+  });
 })();

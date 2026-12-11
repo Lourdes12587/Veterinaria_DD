@@ -1,0 +1,24 @@
+<%# Pie de página común: portada y páginas legales. %>
+    <footer class="footer">
+      <p class="muted"><%= negocio.subtitulo %></p>
+      <nav class="footer__links" aria-label="Secciones">
+        <a class="link" href="/#servicios">Servicios</a>
+        <a class="link" href="/#reservar">Reservar</a>
+        <a class="link" href="/#visitanos">Contacto</a>
+      </nav>
+      <p class="muted footer__year">© <%= new Date().getFullYear() %> <%= negocio.nombre %></p>
+
+      <nav class="footer__legal" aria-label="Información legal">
+        <a class="link" href="/aviso-legal">Aviso legal</a>
+        <a class="link" href="/privacidad">Privacidad</a>
+        <a class="link" href="/cookies">Cookies</a>
+      </nav>
+      <% if (negocio.redes.length) { %>
+      <nav class="footer__social" aria-label="Redes sociales">
+        <% negocio.redes.forEach((r) => { %>
+          <a class="link" href="<%= r.url %>" target="_blank" rel="noopener"><%= r.nombre %></a>
+        <% }) %>
+      </nav>
+      <% } else { %><span></span><% } %>
+      <p class="footer__credit"><a class="link" href="https://holaclarea.com" target="_blank" rel="noopener">Web y agenda creadas por Clarea</a></p>
+    </footer>

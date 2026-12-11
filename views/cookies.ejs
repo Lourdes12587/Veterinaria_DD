@@ -1,0 +1,29 @@
+<%- include("partials/cabeza-agenda", { titulo: "Política de cookies" }) %>
+    <main>
+      <section class="compose" aria-labelledby="titulo">
+        <div class="compose__controls">
+          <p class="small muted"><a class="link" href="/"><%= negocio.nombre %></a></p>
+          <h1 class="head" id="titulo">Política de cookies</h1>
+
+          <h2>Esta web no usa cookies propias</h2>
+          <p>Ni de analítica ni de publicidad. Por eso no te mostramos un aviso de cookies al entrar.</p>
+
+          <h2>El mapa de Google</h2>
+          <p>En «Visítanos» puedes ver dónde estamos en un mapa de Google. El mapa solo se carga si pulsas «Ver mapa».
+            Desde ese momento, Google puede instalar cookies y saber que has visto el mapa, según su
+            <a class="link" href="https://policies.google.com/technologies/cookies?hl=es" rel="noopener">política de cookies</a>.
+            Si no pulsas el botón, no se conecta con Google Maps.</p>
+
+          <h2>Las fuentes de letra</h2>
+          <p>Las fuentes se descargan de Google Fonts. No instalan cookies, pero tu navegador envía a Google tu dirección IP para descargarlas.</p>
+
+          <h2>Cómo borrar las cookies</h2>
+          <p>Puedes ver y borrar las cookies desde la configuración de tu navegador cuando quieras.</p>
+
+          <p><a class="button" href="/">Volver a la portada</a></p>
+        </div>
+      </section>
+    </main>
+    <%- include("partials/pie") %>
+  </body>
+</html>

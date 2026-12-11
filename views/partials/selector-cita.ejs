@@ -1,9 +1,16 @@
 <%#
-  Selector de cita: servicio, profesional, día, hora y (opcional) datos del cliente.
+  Selector de cita: categoría, servicio, profesional, día, hora y (opcional) datos del cliente.
   Lo usan la portada (reservar) y la página de la cita (cambiar).
   Parámetros: reserva, negocio, seccionId, titulo, intro, accionGet, ocultosGet, accionPost, conDatos, boton, token
 %>
-<% const r = reserva; const v = r.valores || {}; const tituloId = seccionId + "-titulo"; %>
+<%
+  const r = reserva; const v = r.valores || {}; const tituloId = seccionId + "-titulo";
+  // Quién atiende cada categoría, para la tarjeta ("Consultas y vacunas · Laura").
+  const quienes = (catId) => {
+    const ids = negocio.servicios.filter((s) => s.categoria === catId).map((s) => s.id);
+    return negocio.profesionales.filter((p) => p.servicios.some((id) => ids.includes(id))).map((p) => p.nombre).join(" y ");
+  };
+%>
       <section class="compose" id="<%= seccionId %>" aria-labelledby="<%= tituloId %>" data-agenda>
         <script type="application/json" id="agenda-datos"><%- JSON.stringify({ slug: negocio.slug, zona: negocio.zonaHoraria, servicios: negocio.servicios, profesionales: negocio.profesionales.map(({ id, nombre, servicios }) => ({ id, nombre, servicios })), token: token || null }).replace(/</g, "\\u003c") %></script>
         <div class="compose__controls">
@@ -15,9 +22,27 @@
           <!-- Qué, con quién y cuándo. Sin JavaScript, "Ver horas" recarga la página con lo elegido. -->
           <form class="compose__form" method="get" action="<%= accionGet %>" data-seleccion data-reveal style="--d: 2">
             <% Object.entries(ocultosGet || {}).forEach(([k, val]) => { %><input type="hidden" name="<%= k %>" value="<%= val %>" /><% }) %>
+            <% if (r.categorias.length > 1) { %>
+            <fieldset>
+              <legend>¿Qué necesitas?</legend>
+              <div class="choices choices--cards">
+                <% r.categorias.forEach((c) => { %>
+                  <label class="choice choice--card">
+                    <input type="radio" name="categoria" value="<%= c.id %>" <%= c.id === r.seleccion.categoria ? 'checked' : '' %> />
+                    <span>
+                      <%- include("icono", { nombre: c.icono, clase: "choice__icon" }) %>
+                      <strong class="choice__title"><%= c.nombre %></strong>
+                      <small class="choice__meta"><%= [c.detalle, quienes(c.id)].filter(Boolean).join(" · ") %></small>
+                    </span>
+                  </label>
+                <% }) %>
+              </div>
+            </fieldset>
+            <% } %>
+
             <fieldset>
               <legend>Servicio</legend>
-              <div class="choices">
+              <div class="choices" data-servicios>
                 <% r.servicios.forEach((s) => { %>
                   <label class="choice">
                     <input type="radio" name="servicio" value="<%= s.id %>" <%= s.id === r.seleccion.servicio ? 'checked' : '' %> />
@@ -30,10 +55,12 @@
             <fieldset>
               <legend>Profesional</legend>
               <div class="choices" data-profesionales>
+                <% if (r.profesionales.length > 1) { %>
                 <label class="choice">
                   <input type="radio" name="profesional" value="cualquiera" <%= r.seleccion.profesional === 'cualquiera' ? 'checked' : '' %> />
                   <span>Cualquiera</span>
                 </label>
+                <% } %>
                 <% r.profesionales.forEach((p) => { %>
                   <label class="choice">
                     <input type="radio" name="profesional" value="<%= p.id %>" <%= p.id === r.seleccion.profesional ? 'checked' : '' %> />

@@ -67,6 +67,8 @@ app.use(
                 "font-src": ["'self'", "https://fonts.gstatic.com"],
                 "img-src": ["'self'", "data:"],
                 "connect-src": ["'self'"],
+                // El mapa de Google de "Visítanos" (solo se carga si la persona pulsa "Ver mapa").
+                "frame-src": ["https://www.google.com"],
                 "form-action": ["'self'"],
                 "frame-ancestors": ["'none'"],
                 // Sin esto, el móvil en la red local (http://192.168…) pediría

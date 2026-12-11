@@ -1,52 +1,21 @@
 <%
+  // Todo lo que cambia de un negocio a otro sale de config/negocios/<slug>.json.
   const img = (name) => "/resources/img/" + encodeURIComponent(name);
   const whatsapp = "https://wa.me/" + negocio.telefono.replace(/\D/g, "");
-
-  const servicios = [
-    {
-      id: "veterinaria",
-      nombre: "Veterinaria",
-      detalle: "Consultas y vacunas",
-      texto: "Consultas, vacunas y revisiones para seguir de cerca la salud de tu perro.",
-      foto: "veterinaria.jpg",
-      pos: "0% 100%",
-      alt: "Cachorro gris de ojos claros mirando a cámara",
-    },
-    {
-      id: "peluqueria",
-      nombre: "Peluquería canina",
-      detalle: "Baño y corte",
-      texto: "Baño, corte e higiene según su raza, su tamaño y su tipo de pelo.",
-      foto: "peluqueria.jpg",
-      alt: "Perro envuelto en una toalla azul después del baño",
-    },
-    {
-      id: "hotel",
-      nombre: "Hotel",
-      detalle: "Estancias",
-      texto: "Un lugar seguro y cómodo para tu perro cuando estás fuera. Reserva una primera visita para conocernos.",
-      foto: "hospedaje.jpg",
-      pos: "60% 50%",
-      alt: "Perro dormido sobre una manta",
-    },
-    {
-      id: "guarderia",
-      nombre: "Guardería",
-      detalle: "Cuidado de día",
-      texto: "Cuidado y juego durante el día, para que no se quede solo en casa. Reserva una primera visita.",
-      foto: "guarderia.jpg",
-      pos: "85% 50%",
-      alt: "Perro tumbado mirando hacia arriba sobre fondo amarillo",
-    },
-    {
-      id: "colegio",
-      nombre: "Colegio canino",
-      detalle: "Educación",
-      texto: "Educación y socialización para perros jóvenes y adultos.",
-      foto: "adistramiento.jpg",
-      alt: "Bulldog francés negro con la cabeza ladeada",
-    },
-  ];
+  const tel = negocio.telefono.replace(/\s/g, "");
+  const precio = (n) => (n === 0 ? "Gratis" : `${n.toLocaleString("es-ES")} €`);
+  const serviciosDe = (catId) => negocio.servicios.filter((s) => s.categoria === catId);
+  // Un negocio sin "categorias" muestra todos sus servicios en una sola fila.
+  const categorias = negocio.categorias.length ? negocio.categorias
+    : [{ id: null, nombre: "Servicios", detalle: "", texto: "", foto: "", posicionFoto: "50% 50%", altFoto: "" }];
+  const quienes = (catId) => {
+    const ids = serviciosDe(catId).map((s) => s.id);
+    return negocio.profesionales.filter((p) => p.servicios.some((id) => ids.includes(id))).map((p) => p.nombre).join(" y ");
+  };
+  const d = negocio.direccion;
+  const direccionTexto = d ? `${d.calle}, ${d.codigoPostal} ${d.ciudad}` : "";
+  const ciudad = d ? d.ciudad : "";
+  const horas = negocio.cancelacionMinimaHoras;
 %>
 <!doctype html>
 <html lang="es">
@@ -55,9 +24,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="<%= negocio.nombre %>: <%= negocio.subtitulo %> en Barcelona. Pide cita online."
+      content="<%= negocio.nombre %>: <%= negocio.subtitulo.toLowerCase() %><%= ciudad ? ' en ' + ciudad : '' %>. Pide cita online a cualquier hora."
     />
     <title><%= negocio.nombre %> | <%= negocio.subtitulo %></title>
+    <% if (negocio.url) { %><link rel="canonical" href="<%= negocio.url.replace(/\/+$/, '') %>/" /><% } %>
+    <% negocio.metaCompartir.forEach((m) => { %>
+    <meta <%= m.property ? 'property' : 'name' %>="<%= m.property || m.name %>" content="<%= m.content %>" />
+    <% }) %>
+    <script type="application/ld+json"><%- negocio.jsonLd %></script>
     <script>document.documentElement.classList.add("js");</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -71,7 +45,7 @@
   <body>
     <%- include("partials/banda-demo") %>
     <main id="inicio">
-      <!-- Hero: tarjeta amarilla sobre la foto -->
+      <!-- Hero: tarjeta sobre la foto -->
       <section class="hero" aria-label="<%= negocio.nombre %>">
         <div class="hero__stage">
           <div class="hero__photo">
@@ -99,12 +73,12 @@
             </div>
 
             <div class="hero__foot" data-rise style="--i: 3">
-              <p class="small">Barcelona</p>
+              <p class="small"><%= ciudad %></p>
               <a class="button button--dark" href="#reservar">Pedir cita</a>
               <nav class="hero__nav" aria-label="Secciones">
                 <a class="link" href="#servicios">Servicios</a>
-                <a class="link" href="#reservar">Reservar</a>
-                <a class="link" href="#contacto">Contacto</a>
+                <a class="link" href="#equipo">Equipo</a>
+                <a class="link" href="#visitanos">Visítanos</a>
               </nav>
             </div>
           </div>
@@ -118,40 +92,49 @@
             La consulta y la peluquería de tu perro, en el mismo sitio.
           </p>
           <p class="intro__note muted" data-reveal style="--d: 1">
-            Elige el servicio, el profesional y la hora. Si te surge algo, cambia o cancela la cita desde
+            Elige qué necesita, el día y la hora. Si te surge algo, cambia o cancela la cita desde
             tu email.
           </p>
         </div>
       </section>
 
-      <!-- Servicios: foto fija, lista activa -->
+      <!-- Servicios: foto fija, lista activa. Una categoría por fila, con sus precios. -->
       <section class="services" id="servicios" aria-labelledby="servicios-titulo">
         <div class="services__frame" aria-hidden="true">
-          <% servicios.forEach((s, i) => { %>
-            <img
-              class="<%= i === 0 ? 'is-on' : '' %>"
-              data-frame="<%= s.id %>"
-              style="object-position: <%= s.pos || '50% 50%' %>"
-              src="<%= img(s.foto) %>"
-              alt=""
-              loading="lazy"
-            />
+          <% categorias.forEach((c, i) => { %>
+            <% if (c.foto) { %>
+              <img class="<%= i === 0 ? 'is-on' : '' %>" data-frame="<%= c.id %>" style="object-position: <%= c.posicionFoto %>" src="<%= img(c.foto) %>" alt="" loading="lazy" />
+            <% } else { %>
+              <div class="hueco<%= i === 0 ? ' is-on' : '' %>" data-frame="<%= c.id %>"><span>Hueco para foto · <%= c.nombre %></span></div>
+            <% } %>
           <% }) %>
         </div>
 
         <div class="services__list">
           <h2 class="head" id="servicios-titulo" data-reveal>Lo que hacemos</h2>
           <ul class="services__rows">
-            <% servicios.forEach((s, i) => { %>
-              <li class="row<%= i === 0 ? ' is-active' : '' %>" data-row="<%= s.id %>" data-reveal style="--d: <%= i %>">
-                <button class="row__head" type="button" aria-expanded="<%= i === 0 %>" aria-controls="desc-<%= s.id %>">
-                  <span class="row__name"><%= s.nombre %></span>
-                  <span class="row__detail"><%= s.detalle %></span>
+            <% categorias.forEach((c, i) => { %>
+              <li class="row<%= i === 0 ? ' is-active' : '' %>" data-row="<%= c.id %>" data-reveal style="--d: <%= i %>">
+                <button class="row__head" type="button" aria-expanded="<%= i === 0 %>" aria-controls="desc-<%= c.id %>">
+                  <span class="row__name"><%= c.nombre %></span>
+                  <span class="row__detail"><%= c.detalle %></span>
                 </button>
-                <div class="row__panel" id="desc-<%= s.id %>">
+                <div class="row__panel" id="desc-<%= c.id %>">
                   <div>
-                    <div class="row__inline"><img style="object-position: <%= s.pos || '50% 50%' %>" src="<%= img(s.foto) %>" alt="<%= s.alt %>" loading="lazy" /></div>
-                    <p><%= s.texto %></p>
+                    <div class="row__inline">
+                      <% if (c.foto) { %>
+                        <img style="object-position: <%= c.posicionFoto %>" src="<%= img(c.foto) %>" alt="<%= c.altFoto %>" loading="lazy" />
+                      <% } else { %>
+                        <div class="hueco"><span>Hueco para foto · <%= c.nombre %></span></div>
+                      <% } %>
+                    </div>
+                    <p><%= c.texto %></p>
+                    <ul class="prices">
+                      <% serviciosDe(c.id).forEach((s) => { %>
+                        <li><span><%= s.nombre %></span><span class="prices__meta"><%= s.minutos %> min · <%= precio(s.precio) %></span></li>
+                      <% }) %>
+                    </ul>
+                    <% if (quienes(c.id)) { %><p class="small muted prices__who">Con <%= quienes(c.id) %>.</p><% } %>
                   </div>
                 </div>
               </li>
@@ -166,7 +149,7 @@
         <ol class="steps__list">
           <li class="step">
             <div class="step__pin"><h3 class="step__verb">Reserva</h3></div>
-            <p class="step__text">Elige el servicio, el día y la hora. La cita queda confirmada al momento.</p>
+            <p class="step__text">Elige qué necesita, el día y la hora. La cita queda confirmada al momento.</p>
           </li>
           <li class="step">
             <div class="step__pin"><h3 class="step__verb">Tráelo</h3></div>
@@ -183,7 +166,7 @@
       <%- include("partials/selector-cita", {
         seccionId: "reservar",
         titulo: "Pide cita",
-        intro: "Veterinaria, peluquería, hotel, guardería y colegio con cita previa. Elige el servicio, el día y la hora: la cita queda confirmada al momento.",
+        intro: "Primero elige qué necesita tu perro; después, el servicio, el día y la hora. La cita queda confirmada al momento.",
         accionGet: "/#reservar",
         ocultosGet: {},
         accionPost: "/reservar#reservar",
@@ -191,6 +174,109 @@
         boton: "Confirmar cita",
         token: null,
       }) %>
+
+      <!-- Equipo -->
+      <section class="team" id="equipo" aria-labelledby="equipo-titulo">
+        <h2 class="head" id="equipo-titulo" data-reveal>El equipo</h2>
+        <ul class="team__grid">
+          <% negocio.profesionales.forEach((p, i) => { %>
+            <li class="person" data-reveal style="--d: <%= i %>">
+              <% if (p.foto) { %>
+                <img class="person__photo" src="<%= img(p.foto) %>" alt="<%= p.nombre %>, <%= p.rol.toLowerCase() %>" loading="lazy" />
+              <% } else { %>
+                <div class="hueco person__photo"><span>Hueco para foto · <%= p.nombre %></span></div>
+              <% } %>
+              <h3 class="person__name"><%= p.nombre %></h3>
+              <p class="person__role"><%= p.rol %></p>
+              <% if (p.descripcion) { %><p class="person__bio"><%= p.descripcion %></p><% } %>
+            </li>
+          <% }) %>
+        </ul>
+      </section>
+
+      <!-- Reseñas: son de ejemplo y se dice claramente -->
+      <% if (negocio.resenasEjemplo.length) { %>
+      <section class="reviews" id="resenas" aria-labelledby="resenas-titulo">
+        <div class="reviews__head">
+          <h2 class="head" id="resenas-titulo" data-reveal>Lo que dicen</h2>
+          <p class="small reviews__note" data-reveal style="--d: 1">Reseñas de ejemplo: esta web es una demostración y todavía no tiene reseñas reales.</p>
+        </div>
+        <ul class="reviews__list">
+          <% negocio.resenasEjemplo.forEach((r, i) => { %>
+            <li class="review" data-reveal style="--d: <%= i %>">
+              <p class="review__tag small">Ejemplo</p>
+              <blockquote class="review__text"><p><%= r.texto %></p></blockquote>
+              <p class="review__author small muted"><%= r.autor %><% if (r.mascota) { %>, con <%= r.mascota %><% } %></p>
+            </li>
+          <% }) %>
+        </ul>
+      </section>
+      <% } %>
+
+      <!-- Visítanos: horario, dirección con mapa, teléfono y email -->
+      <section class="visit" id="visitanos" aria-labelledby="visitanos-titulo">
+        <div class="visit__info">
+          <h2 class="head" id="visitanos-titulo" data-reveal>Visítanos</h2>
+
+          <div class="visit__block" data-reveal style="--d: 1">
+            <h3 class="visit__label">Horario</h3>
+            <dl class="hours">
+              <% negocio.horarioApertura.forEach((f) => { %>
+                <div class="hours__row"><dt><%= f.dias %></dt><dd><%= f.horas %></dd></div>
+              <% }) %>
+            </dl>
+          </div>
+
+          <% if (d) { %>
+          <div class="visit__block" data-reveal style="--d: 2">
+            <h3 class="visit__label">Dirección</h3>
+            <address class="visit__text"><%= d.calle %><br /><%= d.codigoPostal %> <%= d.ciudad %></address>
+          </div>
+          <% } %>
+
+          <div class="visit__block" data-reveal style="--d: 3">
+            <h3 class="visit__label"><%= negocio.emailContacto ? "Teléfono y email" : "Teléfono" %></h3>
+            <p class="visit__text">
+              <a class="link" href="tel:<%= tel %>"><%= negocio.telefono %></a>
+              <% if (negocio.emailContacto) { %><br /><a class="link" href="mailto:<%= negocio.emailContacto %>"><%= negocio.emailContacto %></a><% } %>
+            </p>
+          </div>
+        </div>
+
+        <% if (d) { %>
+        <div class="visit__map" data-reveal style="--d: 1">
+          <div class="map" data-mapa="https://www.google.com/maps?q=<%= encodeURIComponent(negocio.nombre + ', ' + direccionTexto) %>&output=embed" data-mapa-titulo="Mapa: <%= negocio.nombre %>, <%= direccionTexto %>">
+            <p class="map__text"><%= direccionTexto %></p>
+            <div class="map__actions">
+              <button class="button" type="button" data-mapa-cargar hidden>Ver mapa</button>
+              <a class="link-plain small" href="https://www.google.com/maps/search/?api=1&query=<%= encodeURIComponent(direccionTexto) %>" target="_blank" rel="noopener">Abrir en Google Maps</a>
+            </div>
+            <p class="small muted map__note">El mapa lo sirve Google y puede usar cookies: solo se carga si pulsas «Ver mapa». <a class="link-plain" href="/cookies">Más información</a>.</p>
+          </div>
+        </div>
+        <% } %>
+      </section>
+
+      <!-- Preguntas frecuentes y política de cancelación -->
+      <section class="faq" id="preguntas" aria-labelledby="preguntas-titulo">
+        <div class="faq__list">
+          <h2 class="head" id="preguntas-titulo" data-reveal>Preguntas frecuentes</h2>
+          <% negocio.preguntas.forEach((q, i) => { %>
+            <details class="question" data-reveal style="--d: <%= i %>">
+              <summary><%= q.pregunta %></summary>
+              <p><%= q.respuesta %></p>
+            </details>
+          <% }) %>
+        </div>
+
+        <aside class="policy" id="cancelacion" aria-labelledby="cancelacion-titulo" data-reveal style="--d: 1">
+          <h2 class="policy__title" id="cancelacion-titulo">Política de cancelación</h2>
+          <p class="policy__lead">Cambiar o cancelar tu cita es gratis hasta <%= horas %> h antes.</p>
+          <p>Hazlo desde el enlace del email de confirmación, a cualquier hora y sin llamar.
+            Si faltan menos de <%= horas %> horas, llámanos al <a class="link-plain" href="tel:<%= tel %>"><%= negocio.telefono %></a>
+            y buscamos otra hora.</p>
+        </aside>
+      </section>
 
       <!-- Contacto: "Pedir cita" como tipografía -->
       <section class="contact" id="contacto" aria-label="Contacto">
@@ -206,15 +292,7 @@
       </section>
     </main>
 
-    <footer class="footer">
-      <p class="muted"><%= negocio.subtitulo %></p>
-      <nav class="footer__links" aria-label="Pie de página">
-        <a class="link" href="#servicios">Servicios</a>
-        <a class="link" href="#reservar">Reservar</a>
-        <a class="link" href="#contacto">Contacto</a>
-      </nav>
-      <p class="muted footer__year">© <%= new Date().getFullYear() %> <%= negocio.nombre %></p>
-    </footer>
+    <%- include("partials/pie") %>
 
     <script src="/resources/js/inicio.js" defer></script>
   </body>

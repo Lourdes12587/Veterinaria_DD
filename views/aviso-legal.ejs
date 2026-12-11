@@ -1,0 +1,50 @@
+<%- include("partials/cabeza-agenda", { titulo: "Aviso legal" }) %>
+    <%
+      const tel = negocio.telefono.replace(/\s/g, '');
+      const d = negocio.direccion;
+    %>
+    <main>
+      <section class="compose" aria-labelledby="titulo">
+        <div class="compose__controls">
+          <p class="small muted"><a class="link" href="/"><%= negocio.nombre %></a></p>
+          <h1 class="head" id="titulo">Aviso legal</h1>
+
+          <% if (negocio.etiquetaDemo) { %>
+            <p class="compose__aviso">
+              Esta web es una demostración de Clarea y <%= negocio.nombre %> es un negocio ficticio.
+              En una web real, aquí van la razón social, el NIF y los datos registrales del titular.
+            </p>
+          <% } %>
+
+          <h2>Titular de la web</h2>
+          <p><%= negocio.nombre %><% if (negocio.subtitulo) { %>, <%= negocio.subtitulo.toLowerCase() %><% } %>.
+            <% if (d) { %>Dirección: <%= d.calle %>, <%= d.codigoPostal %> <%= d.ciudad %>.<% } %>
+            Teléfono: <a class="link" href="tel:<%= tel %>"><%= negocio.telefono %></a>.
+            <% if (negocio.emailContacto) { %>Email: <a class="link" href="mailto:<%= negocio.emailContacto %>"><%= negocio.emailContacto %></a>.<% } %></p>
+
+          <h2>Para qué sirve esta web</h2>
+          <p>Para informar de nuestros servicios y precios y para pedir, cambiar o cancelar citas.
+            Los precios son orientativos y pueden variar según el tamaño y el estado de la mascota; te lo diremos antes de empezar.</p>
+
+          <h2>Uso de la web</h2>
+          <p>Al usarla te comprometes a dar datos verdaderos al reservar y a no usarla para fines ilícitos ni para dañarla.
+            Podemos cambiar sus contenidos cuando sea necesario.</p>
+
+          <h2>Propiedad intelectual</h2>
+          <p>Los textos, el diseño y las imágenes de esta web pertenecen a <%= negocio.nombre %> o a sus autores y no se pueden copiar sin permiso.</p>
+
+          <h2>Responsabilidad</h2>
+          <p>Cuidamos que la información sea correcta, pero no respondemos de los fallos técnicos que no dependan de nosotros
+            ni de los contenidos de otras webs a las que enlazamos.</p>
+
+          <h2>Ley aplicable</h2>
+          <p>Se aplica la ley española. Más información sobre tus datos en la <a class="link" href="/privacidad">política de privacidad</a>
+            y sobre las cookies en la <a class="link" href="/cookies">política de cookies</a>.</p>
+
+          <p><a class="button" href="/">Volver a la portada</a></p>
+        </div>
+      </section>
+    </main>
+    <%- include("partials/pie") %>
+  </body>
+</html>

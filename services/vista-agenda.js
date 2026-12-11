@@ -21,14 +21,26 @@ function crearModeloReserva(negocio) {
    * @param {object} [o.ignorarEvento] { profesional, inicio, fin } de su evento en Google.
    */
   return async function modeloReserva({ seleccion = {}, valores = {}, error = null, servicioFijo = null, excluirId = null, ignorarEvento = null } = {}) {
-    const servicio = servicioDe(servicioFijo) || servicioDe(seleccion.servicio) || negocio.servicios[0];
+    // Primero la categoría (si el negocio las tiene), luego el servicio de esa categoría.
+    // Si llegan una categoría y un servicio de otra (sin JavaScript, al cambiar de
+    // categoría el servicio anterior sigue marcado), manda la categoría.
+    const categorias = negocio.categorias || [];
+    let servicio = servicioDe(servicioFijo) || servicioDe(seleccion.servicio);
+    let categoria = categorias.find((c) => c.id === seleccion.categoria);
+    if (!servicioFijo && categoria && servicio && servicio.categoria !== categoria.id) servicio = null;
+    if (!categoria && categorias.length) categoria = categorias.find((c) => servicio && c.id === servicio.categoria) || categorias[0];
+    if (!servicio) servicio = negocio.servicios.find((s) => !categoria || s.categoria === categoria.id) || negocio.servicios[0];
+
     const pros = candidatos(negocio, servicio.id);
-    const profesional = pros.some((p) => p.id === seleccion.profesional) ? seleccion.profesional : "cualquiera";
-    const ofrecidos = servicioFijo ? [servicio] : negocio.servicios;
+    // Con un solo profesional no se ofrece "Cualquiera": se muestra directamente quién atiende.
+    const porDefecto = pros.length === 1 ? pros[0].id : "cualquiera";
+    const profesional = pros.some((p) => p.id === seleccion.profesional) ? seleccion.profesional : porDefecto;
+    const ofrecidos = servicioFijo ? [servicio] : negocio.servicios.filter((s) => !categoria || s.categoria === categoria.id);
     const modelo = {
+      categorias: servicioFijo ? [] : categorias.map(({ id, nombre, icono, detalle }) => ({ id, nombre, icono: icono || "", detalle: detalle || "" })),
       servicios: ofrecidos.map(({ id, nombre, minutos, precio }) => ({ id, nombre, minutos, precio: fmt.precio(precio) })),
       profesionales: pros.map(({ id, nombre }) => ({ id, nombre })),
-      seleccion: { servicio: servicio.id, profesional, fecha: null, inicio: null },
+      seleccion: { categoria: categoria ? categoria.id : null, servicio: servicio.id, profesional, fecha: null, inicio: null },
       dias: [],
       huecos: [],
       valores,

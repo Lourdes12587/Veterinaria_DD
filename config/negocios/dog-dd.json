@@ -6,45 +6,87 @@
   "zonaHoraria": "Europe/Madrid",
   "telefono": "+34 697 955 919",
   "emailNegocio": "demo@creaciones-digitales.com",
+  "url": "https://demo.holaclarea.com",
+  "direccion": { "calle": "Passeig de Sant Joan 100", "codigoPostal": "08009", "ciudad": "Barcelona", "pais": "ES" },
+  "redes": { "instagram": "https://www.instagram.com/", "facebook": "https://www.facebook.com/" },
+  "imagenCompartir": "Black-dog-and-black-background-look_5120x2880.jpg",
   "enlaceResenasGoogle": "https://www.google.com",
   "etiquetaDemo": true,
   "pasoMinutos": 15,
   "antelacionMinimaHoras": 2,
   "diasVisibles": 30,
-  "cancelacionMinimaHoras": 12,
+  "cancelacionMinimaHoras": 24,
+  "categorias": [
+    {
+      "id": "veterinaria",
+      "nombre": "Veterinaria",
+      "icono": "veterinaria",
+      "detalle": "Consultas y vacunas",
+      "texto": "Consultas, vacunas y revisiones para seguir de cerca la salud de tu perro.",
+      "foto": "veterinaria.jpg",
+      "posicionFoto": "0% 100%",
+      "altFoto": "Cachorro gris de ojos claros mirando a cámara"
+    },
+    {
+      "id": "peluqueria",
+      "nombre": "Peluquería canina",
+      "icono": "peluqueria",
+      "detalle": "Baño y corte",
+      "texto": "Baño, corte e higiene según su raza, su tamaño y su tipo de pelo.",
+      "foto": "peluqueria.jpg",
+      "altFoto": "Perro envuelto en una toalla azul después del baño"
+    }
+  ],
   "servicios": [
-    { "id": "consulta", "nombre": "Consulta veterinaria", "minutos": 30, "precio": 40, "margenMin": 10 },
-    { "id": "vacuna", "nombre": "Vacunación", "minutos": 20, "precio": 35, "margenMin": 10 },
-    { "id": "bano-pequeno", "nombre": "Baño perro pequeño", "minutos": 60, "precio": 30, "margenMin": 15 },
-    { "id": "bano-corte-mediano", "nombre": "Baño y corte perro mediano", "minutos": 90, "precio": 45, "margenMin": 15 },
-    { "id": "visita-hotel", "nombre": "Hotel: primera visita", "minutos": 30, "precio": 0, "margenMin": 10 },
-    { "id": "visita-guarderia", "nombre": "Guardería: primera visita", "minutos": 30, "precio": 0, "margenMin": 10 },
-    { "id": "clase-colegio", "nombre": "Clase de colegio canino", "minutos": 60, "precio": 25, "margenMin": 15 }
+    { "id": "consulta", "categoria": "veterinaria", "nombre": "Consulta veterinaria", "minutos": 30, "precio": 40, "margenMin": 10 },
+    { "id": "vacuna", "categoria": "veterinaria", "nombre": "Vacunación", "minutos": 20, "precio": 35, "margenMin": 10 },
+    { "id": "bano-pequeno", "categoria": "peluqueria", "nombre": "Baño perro pequeño", "minutos": 60, "precio": 30, "margenMin": 15 },
+    { "id": "bano-corte-mediano", "categoria": "peluqueria", "nombre": "Baño y corte perro mediano", "minutos": 90, "precio": 45, "margenMin": 15 }
   ],
   "profesionales": [
     {
       "id": "laura",
       "nombre": "Laura",
       "rol": "Veterinaria",
+      "descripcion": "Lleva más de diez años en medicina general de perros y gatos. Se toma su tiempo en cada consulta para explicarte qué le pasa a tu mascota y qué opciones tienes.",
+      "foto": "",
       "calendarId": "14de3ec93c813165e66a32096b231731bb86a37c0b02adac981161dc4bb9ce96@group.calendar.google.com",
       "servicios": ["consulta", "vacuna"],
-      "horario": { "lun": ["09:30-14:00", "16:00-20:00"], "mar": ["09:30-14:00"], "jue": ["09:30-14:00", "16:00-20:00"] }
+      "horario": {
+        "lun": ["09:30-14:00", "16:30-20:00"],
+        "mar": ["09:30-14:00", "16:30-20:00"],
+        "mie": ["09:30-14:00", "16:30-20:00"],
+        "jue": ["09:30-14:00", "16:30-20:00"],
+        "vie": ["09:30-14:00", "16:30-20:00"]
+      }
     },
     {
-      "id": "marc",
-      "nombre": "Marc",
-      "rol": "Peluquero canino",
+      "id": "marta",
+      "nombre": "Marta",
+      "rol": "Peluquera canina",
+      "descripcion": "Especialista en baño, corte a tijera y deslanado. Trabaja con calma y adapta cada sesión al carácter de tu perro, sobre todo si es su primera vez.",
+      "foto": "",
       "calendarId": "",
       "servicios": ["bano-pequeno", "bano-corte-mediano"],
-      "horario": { "mar": ["10:00-18:00"], "mie": ["10:00-18:00"], "sab": ["10:00-14:00"] }
-    },
-    {
-      "id": "nora",
-      "nombre": "Nora",
-      "rol": "Educadora canina",
-      "calendarId": "",
-      "servicios": ["visita-hotel", "visita-guarderia", "clase-colegio"],
-      "horario": { "lun": ["09:00-13:00", "16:00-19:00"], "mie": ["09:00-13:00", "16:00-19:00"], "vie": ["09:00-13:00", "16:00-19:00"] }
+      "horario": {
+        "mar": ["10:00-14:00", "16:30-19:30"],
+        "mie": ["10:00-14:00", "16:30-19:30"],
+        "jue": ["10:00-14:00", "16:30-19:30"],
+        "vie": ["10:00-14:00", "16:30-19:30"],
+        "sab": ["10:00-14:00"]
+      }
     }
+  ],
+  "resenasEjemplo": [
+    { "autor": "Ana G.", "mascota": "Kira", "texto": "Llevé a Kira a vacunar y Laura nos explicó todo sin prisas. Reservar online fue muy cómodo." },
+    { "autor": "Jordi M.", "mascota": "Lupo", "texto": "Marta tiene una paciencia increíble con Lupo, que odia el agua. Salió precioso y tranquilo." },
+    { "autor": "Carmen R.", "mascota": "Nala", "texto": "Cambié la hora de la cita desde el email en un minuto. Nos atendieron puntuales." }
+  ],
+  "preguntas": [
+    { "pregunta": "¿Necesito cita previa?", "respuesta": "Sí. Así no esperas y tu perro tiene a su profesional solo para él. Puedes reservar online a cualquier hora." },
+    { "pregunta": "¿Qué tengo que traer a la primera consulta?", "respuesta": "La cartilla de vacunación y, si los tienes, los informes de otras clínicas." },
+    { "pregunta": "¿Cada cuánto debería ir mi perro a la peluquería?", "respuesta": "Depende del pelo: entre cuatro y ocho semanas para la mayoría. Marta te dirá qué le conviene al tuyo." },
+    { "pregunta": "¿Atendéis urgencias?", "respuesta": "Dentro de nuestro horario, sí: llámanos antes de venir para que podamos recibirte." },
+    { "pregunta": "¿Cómo se paga?", "respuesta": "En el centro, al terminar, con tarjeta o en efectivo." }
   ]
 }

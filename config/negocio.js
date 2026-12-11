@@ -5,6 +5,12 @@ const fs = require("fs");
 const path = require("path");
 const { IANAZone } = require("luxon");
 const { validarColores, variablesCss } = require("../services/colores");
+const { filasHorario } = require("../services/horario-apertura");
+const { metaCompartir, localBusiness, jsonLd } = require("../services/datos-estructurados");
+
+// Iconos que sabe dibujar views/partials/icono.ejs.
+const ICONOS = ["veterinaria", "peluqueria"];
+const NOMBRES_REDES = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", x: "X", youtube: "YouTube" };
 
 const DIAS = ["lun", "mar", "mie", "jue", "vie", "sab", "dom"];
 const TRAMO = /^([01]\d|2[0-3]):([0-5]\d)-([01]\d|2[0-3]):([0-5]\d)$/;
@@ -44,6 +50,52 @@ function validar(cfg) {
   }
   if (!esEntero(cfg.diasVisibles, 1)) err('"diasVisibles" debe ser un entero mayor que 0.');
 
+  // Datos de la web (todos opcionales)
+  const esUrl = (u) => typeof u === "string" && u.startsWith("https://") && URL.canParse(u);
+  if (cfg.url !== undefined && cfg.url !== "" && !esUrl(cfg.url)) err('"url" debe estar vacía o ser la dirección de la web, empezando por https://.');
+  if (cfg.emailContacto !== undefined && cfg.emailContacto !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cfg.emailContacto)) err('"emailContacto" no es un email válido.');
+  if (cfg.imagenCompartir !== undefined && typeof cfg.imagenCompartir !== "string") err('"imagenCompartir" debe ser el nombre de un archivo de public/img.');
+  if (cfg.direccion !== undefined) {
+    const d = cfg.direccion;
+    if (!d || typeof d !== "object" || Array.isArray(d)) err('"direccion" debe ser un objeto con calle, codigoPostal, ciudad y pais.');
+    else for (const campo of ["calle", "codigoPostal", "ciudad", "pais"]) if (!esTexto(d[campo])) err(`"direccion.${campo}" es obligatorio y debe ser texto.`);
+  }
+  if (cfg.redes !== undefined) {
+    if (!cfg.redes || typeof cfg.redes !== "object" || Array.isArray(cfg.redes)) err('"redes" debe ser un objeto, ej. { "instagram": "https://..." }.');
+    else for (const [red, u] of Object.entries(cfg.redes)) if (u !== "" && !esUrl(u)) err(`"redes.${red}" debe estar vacío o ser una URL que empiece por https://.`);
+  }
+  const listaDeTextos = (campo, claves, opcionales = []) => {
+    if (cfg[campo] === undefined) return;
+    if (!Array.isArray(cfg[campo])) return err(`"${campo}" debe ser una lista.`);
+    cfg[campo].forEach((x, i) => {
+      if (!x || typeof x !== "object") return err(`${campo}[${i}] debe ser un objeto.`);
+      for (const k of claves) if (!esTexto(x[k])) err(`${campo}[${i}]: falta "${k}".`);
+      for (const k of opcionales) if (x[k] !== undefined && typeof x[k] !== "string") err(`${campo}[${i}]: "${k}" debe ser texto.`);
+    });
+  };
+  listaDeTextos("resenasEjemplo", ["autor", "texto"], ["mascota"]);
+  listaDeTextos("preguntas", ["pregunta", "respuesta"]);
+
+  // Categorías (opcionales). Si las hay, cada servicio dice a cuál pertenece.
+  const idsCategorias = new Set();
+  const conCategorias = cfg.categorias !== undefined;
+  if (conCategorias) {
+    if (!Array.isArray(cfg.categorias) || cfg.categorias.length === 0) {
+      err('"categorias" debe ser una lista con al menos una categoría (o no ponerla).');
+    } else {
+      cfg.categorias.forEach((c, i) => {
+        const donde = `categorias[${i}]${c && c.id ? ` ("${c.id}")` : ""}`;
+        if (!c || typeof c !== "object") return err(`${donde} debe ser un objeto.`);
+        if (!esTexto(c.id) || !SLUG.test(c.id)) err(`${donde}: "id" debe ser texto en minúsculas con guiones.`);
+        else if (idsCategorias.has(c.id)) err(`${donde}: el id "${c.id}" está repetido.`);
+        else idsCategorias.add(c.id);
+        if (!esTexto(c.nombre)) err(`${donde}: falta "nombre".`);
+        if (c.icono !== undefined && !ICONOS.includes(c.icono)) err(`${donde}: "icono" debe ser uno de: ${ICONOS.join(", ")}.`);
+        for (const k of ["detalle", "texto", "foto", "posicionFoto", "altFoto"]) if (c[k] !== undefined && typeof c[k] !== "string") err(`${donde}: "${k}" debe ser texto.`);
+      });
+    }
+  }
+
   // Servicios
   const idsServicios = new Set();
   if (!Array.isArray(cfg.servicios) || cfg.servicios.length === 0) {
@@ -59,7 +111,12 @@ function validar(cfg) {
       if (!esEntero(s.minutos, 1)) err(`${donde}: "minutos" debe ser un entero mayor que 0.`);
       if (typeof s.precio !== "number" || s.precio < 0) err(`${donde}: "precio" debe ser un número mayor o igual que 0.`);
       if (!esEntero(s.margenMin, 0)) err(`${donde}: "margenMin" debe ser un entero mayor o igual que 0.`);
+      if (conCategorias && !idsCategorias.has(s.categoria)) err(`${donde}: "categoria" debe ser el id de una de "categorias".`);
+      if (!conCategorias && s.categoria !== undefined) err(`${donde}: tiene "categoria" pero no hay lista de "categorias".`);
     });
+    for (const id of idsCategorias) {
+      if (!cfg.servicios.some((s) => s && s.categoria === id)) err(`La categoría "${id}" no tiene ningún servicio.`);
+    }
   }
 
   // Profesionales
@@ -78,6 +135,7 @@ function validar(cfg) {
       if (!esTexto(p.nombre)) err(`${donde}: falta "nombre".`);
       if (p.rol !== undefined && typeof p.rol !== "string") err(`${donde}: "rol" debe ser texto.`);
       if (typeof p.calendarId !== "string") err(`${donde}: "calendarId" debe ser texto (puede estar vacío).`);
+      for (const k of ["descripcion", "foto"]) if (p[k] !== undefined && typeof p[k] !== "string") err(`${donde}: "${k}" debe ser texto.`);
 
       if (!Array.isArray(p.servicios) || p.servicios.length === 0) {
         err(`${donde}: "servicios" debe ser una lista con al menos un id.`);
@@ -126,19 +184,33 @@ function validar(cfg) {
 
 // Lo único que puede llegar al navegador: sin calendarId ni emailNegocio.
 function versionPublica(cfg) {
-  return {
+  const publico = {
     slug: cfg.slug,
     nombre: cfg.nombre,
     subtitulo: cfg.subtitulo || "",
     variablesCss: variablesCss(cfg.colores),
     zonaHoraria: cfg.zonaHoraria,
     telefono: cfg.telefono,
+    emailContacto: cfg.emailContacto || "",
+    url: cfg.url || "",
+    direccion: cfg.direccion ? { ...cfg.direccion } : null,
+    redes: Object.entries(cfg.redes || {}).filter(([, u]) => u).map(([red, u]) => ({ red, nombre: NOMBRES_REDES[red] || red, url: u })),
+    imagenCompartir: cfg.imagenCompartir || "",
     etiquetaDemo: cfg.etiquetaDemo,
     diasVisibles: cfg.diasVisibles,
     cancelacionMinimaHoras: cfg.cancelacionMinimaHoras,
-    servicios: cfg.servicios.map(({ id, nombre, minutos, precio }) => ({ id, nombre, minutos, precio })),
-    profesionales: cfg.profesionales.map(({ id, nombre, rol, servicios }) => ({ id, nombre, rol: rol || "", servicios: [...servicios] })),
+    categorias: (cfg.categorias || []).map(({ id, nombre, icono, detalle, texto, foto, posicionFoto, altFoto }) => ({
+      id, nombre, icono: icono || "", detalle: detalle || "", texto: texto || "", foto: foto || "", posicionFoto: posicionFoto || "50% 50%", altFoto: altFoto || "",
+    })),
+    servicios: cfg.servicios.map(({ id, categoria, nombre, minutos, precio }) => ({ id, categoria: categoria || null, nombre, minutos, precio })),
+    profesionales: cfg.profesionales.map(({ id, nombre, rol, descripcion, foto, servicios }) => ({ id, nombre, rol: rol || "", descripcion: descripcion || "", foto: foto || "", servicios: [...servicios] })),
+    horarioApertura: filasHorario(cfg.profesionales),
+    resenasEjemplo: (cfg.resenasEjemplo || []).map(({ autor, mascota, texto }) => ({ autor, mascota: mascota || "", texto })),
+    preguntas: (cfg.preguntas || []).map(({ pregunta, respuesta }) => ({ pregunta, respuesta })),
   };
+  publico.metaCompartir = metaCompartir(publico);
+  publico.jsonLd = jsonLd(localBusiness(publico, cfg.profesionales));
+  return publico;
 }
 
 function cargarNegocio(slug) {
